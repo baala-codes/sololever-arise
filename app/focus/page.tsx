@@ -31,8 +31,8 @@ async function FocusIndex() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-lg font-semibold tracking-[0.2em] text-fg">FOCUS</h1>
-        <p className="text-[11px] text-muted">
+        <h1 className="text-[22px] font-semibold tracking-tight text-fg">Focus</h1>
+        <p className="text-[11.5px] text-muted">
           One lane at a time. Every round is timestamped — closing the tab doesn&apos;t pause the clock.
         </p>
       </div>
@@ -53,8 +53,12 @@ async function FocusIndex() {
           return (
             <div
               key={block.id}
-              className="panel panel-brackets"
-              style={{ borderColor: active ? "#4DA3FF80" : undefined }}
+              className="panel panel-brackets transition-colors duration-300 hover:border-line2"
+              style={{
+                borderColor: active
+                  ? "color-mix(in srgb, var(--color-system) 55%, transparent)"
+                  : undefined,
+              }}
             >
               <div className="flex items-start justify-between gap-2 border-b border-line px-4 py-2">
                 <div className="min-w-0">

@@ -4,9 +4,13 @@ import { prisma } from "@/lib/db";
 import { localDateKey, prettyDate } from "@/lib/day";
 import { SystemPanel } from "@/components/system-panel";
 import { ApplicationList, type ApplicationRow } from "@/components/application-list";
-import { readiness, readinessBand, STAGE_META, STAGE_ORDER } from "@/lib/readiness";
-import { PATTERN_LABEL } from "@/lib/dsa";
-import type { Pattern } from "@/lib/generated/prisma/client";
+import {
+  READINESS_TARGET,
+  readiness,
+  readinessBand,
+  STAGE_META,
+  STAGE_ORDER,
+} from "@/lib/readiness";
 
 export default function Page() {
   return (
@@ -28,10 +32,7 @@ const COHORT_MIN = 60;
 async function Report() {
   await connection();
 
-  const [problems, applications, submittedProjects, appCount, cohortSessions] = await Promise.all([
-    prisma.problem.findMany({
-      select: { pattern: true, difficulty: true, solvedAt: true },
-    }),
+  const [applications, submittedProjects, appCount, cohortSessions] = await Promise.all([
     prisma.application.findMany({
       orderBy: { appliedAt: "desc" },
       take: 40,
@@ -44,11 +45,6 @@ async function Report() {
     }),
   ]);
 
-  const solved = problems.filter((p) => p.solvedAt !== null);
-  const byPattern = new Map<Pattern, number>();
-  for (const p of solved) byPattern.set(p.pattern, (byPattern.get(p.pattern) ?? 0) + 1);
-  const patternsCovered = [...byPattern.values()].filter((n) => n >= 3).length;
-
   const cohortByDay = new Map<string, number>();
   for (const s of cohortSessions) {
     cohortByDay.set(s.dayId, (cohortByDay.get(s.dayId) ?? 0) + s.focusMin);
@@ -56,16 +52,11 @@ async function Report() {
   const cohortDays = [...cohortByDay.values()].filter((m) => m >= COHORT_MIN).length;
 
   const result = readiness({
-    problems: solved.length,
-    patterns: patternsCovered,
     cohort: cohortDays,
     projects: submittedProjects,
     applications: appCount,
   });
   const band = readinessBand(result.score);
-
-  const byDifficulty = { EASY: 0, MEDIUM: 0, HARD: 0 };
-  for (const p of solved) byDifficulty[p.difficulty] += 1;
 
   const stageCounts = Object.fromEntries(STAGE_ORDER.map((s) => [s, 0])) as Record<
     (typeof STAGE_ORDER)[number],
@@ -73,11 +64,6 @@ async function Report() {
   >;
   for (const app of applications) stageCounts[app.stage] += 1;
   const funnelTotal = Math.max(1, appCount);
-
-  const weakPatterns = [...byPattern.entries()]
-    .filter(([, n]) => n < 3)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 4);
 
   const rows: ApplicationRow[] = applications.map((a) => ({
     id: a.id,
@@ -93,8 +79,8 @@ async function Report() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-lg font-semibold tracking-[0.2em] text-fg">REPORT</h1>
-        <p className="text-[11px] text-muted">
+        <h1 className="text-[22px] font-semibold tracking-tight text-fg">Report</h1>
+        <p className="text-[11.5px] text-muted">
           {prettyDate(localDateKey())} · readiness is derived from stored rows, never typed in
         </p>
       </div>
@@ -104,7 +90,7 @@ async function Report() {
           <div className="grid place-items-center px-4 py-5">
             <div className="relative">
               <svg viewBox="0 0 128 128" className="size-40 -rotate-90">
-                <circle cx="64" cy="64" r="54" fill="none" stroke="#1E2733" strokeWidth="6" />
+                <circle cx="64" cy="64" r="54" fill="none" stroke="var(--color-line)" strokeWidth="6" />
                 <circle
                   cx="64"
                   cy="64"
@@ -127,12 +113,12 @@ async function Report() {
               </div>
             </div>
             <p className="mt-3 text-[10px] text-muted">
-              problems 40 · patterns 20 · cohort 15 · projects 15 · applications 10
+              cohort 40 · projects 35 · applications 25
             </p>
           </div>
         </SystemPanel>
 
-        <SystemPanel title="Score breakdown" right={`${result.parts.filter((p) => p.ratio >= 1).length}/5 maxed`}>
+        <SystemPanel title="Score breakdown" right={`${result.parts.filter((p) => p.ratio >= 1).length}/3 maxed`}>
           <ul className="divide-y divide-line/40 px-4 py-2">
             {result.parts.map((part) => (
               <li key={part.key} className="py-2">
@@ -148,7 +134,8 @@ async function Report() {
                     className="h-full"
                     style={{
                       width: `${Math.round(part.ratio * 100)}%`,
-                      background: part.ratio >= 1 ? "#2BD98A" : "#4DA3FF",
+                      background:
+                        part.ratio >= 1 ? "var(--color-ok)" : "var(--color-system)",
                     }}
                   />
                 </div>
@@ -200,32 +187,23 @@ async function Report() {
           </div>
         </SystemPanel>
 
-        <SystemPanel title="DSA coverage" right={`${solved.length} solved`} accent="#4DA3FF">
+        <SystemPanel title="Cohort" right={`${cohortDays}/${READINESS_TARGET.cohortDays} days`} accent="#2f6f9f">
           <div className="px-4 py-3">
-            <div className="grid grid-cols-3 gap-1.5">
-              {(["EASY", "MEDIUM", "HARD"] as const).map((d) => (
-                <div key={d} className="border border-line px-2 py-1.5">
-                  <div className="text-[9px] tracking-[0.12em] text-muted">{d}</div>
-                  <div className="text-lg leading-none tabular-nums text-fg">{byDifficulty[d]}</div>
-                </div>
-              ))}
+            <div className="flex items-baseline justify-between text-[10px] text-muted">
+              <span>days with 60m+ on a 100x block</span>
+              <span className="tabular-nums text-fg">{cohortDays}</span>
             </div>
-            <div className="mt-3 flex items-baseline justify-between text-[10px] text-muted">
-              <span>patterns at 3+ problems</span>
-              <span className="tabular-nums text-fg">{patternsCovered}/19</span>
+            <div className="mt-1 h-1.5 bg-line/70">
+              <div
+                className="h-full"
+                style={{
+                  width: `${Math.min(100, Math.round((cohortDays / READINESS_TARGET.cohortDays) * 100))}%`,
+                  background: "var(--color-system)",
+                }}
+              />
             </div>
-            {weakPatterns.length > 0 ? (
-              <p className="mt-1 text-[10px] text-muted/70">
-                Thin:{" "}
-                {weakPatterns
-                  .map(([p, n]) => `${PATTERN_LABEL[p].toLowerCase()} (${n})`)
-                  .join(" · ")}
-              </p>
-            ) : (
-              <p className="mt-1 text-[10px] text-muted/70">Every tagged pattern has 3+ solves.</p>
-            )}
-            <p className="mt-2 text-[9px] text-muted/60">
-              Cohort days: {cohortDays} with 60m+ on a 100x block. Ready at 60.
+            <p className="mt-3 text-[9px] text-muted/60">
+              {cohortDays} of {READINESS_TARGET.cohortDays} cohort days banked. Ready at 60.
             </p>
           </div>
         </SystemPanel>

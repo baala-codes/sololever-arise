@@ -31,13 +31,18 @@ export function NowCard({
 }) {
   if (!block) {
     return (
-      <SystemPanel title="Now" accent={TYPE_COLOR.SLEEP}>
+      <SystemPanel title="Right now" accent={TYPE_COLOR.SLEEP}>
         <div className="px-4 py-8 text-center text-xs text-muted">
-          No scheduled block at {minutesToLabel(minutesNow)}.
+          Nothing scheduled at {minutesToLabel(minutesNow)}.
           <br />
           <Link href="/timetable" className="mt-2 inline-block text-system hover:underline">
-            view the timetable →
+            open the timetable →
           </Link>
+          {next ? (
+            <p className="mt-3 text-[11px] text-fg/70">
+              Next: {minutesToLabel(next.startMin)} · {next.title}
+            </p>
+          ) : null}
         </div>
       </SystemPanel>
     );
@@ -57,38 +62,29 @@ export function NowCard({
 
   return (
     <SystemPanel
-      title="Now"
+      title="Right now"
       accent={TYPE_COLOR[block.type]}
-      right={`${TYPE_LABEL[block.type]} · ${pct}%`}
+      right={TYPE_LABEL[block.type]}
     >
-      <div className="px-4 py-4">
-        <div className="flex items-baseline gap-3">
-          <span className="text-xs tabular-nums text-muted">
+      <div className="px-4 pt-3 pb-4">
+        <div className="flex items-baseline justify-between gap-2">
+          <span className="text-[11px] tabular-nums text-muted">
             {minutesToLabel(block.startMin)}–{minutesToLabel(block.endMin)}
           </span>
-          {block.doneAt ? (
-            <span className="border border-ok/40 px-1 text-[9px] tracking-[0.14em] text-ok">
-              CLEARED
-            </span>
-          ) : null}
+          <span className="text-[10px] text-muted">
+            {remaining}m left · {load} load
+          </span>
         </div>
 
-        <h3 className="mt-1 text-xl leading-tight font-semibold text-fg">{block.title}</h3>
+        <h3 className="mt-1 text-[19px] leading-tight font-semibold text-fg">{block.title}</h3>
         {block.subtitle ? <p className="mt-1 text-xs text-muted">{block.subtitle}</p> : null}
 
-        <div className="mt-3 h-1 w-full bg-line/70">
-          <div
-            className="h-full"
-            style={{ width: `${pct}%`, background: TYPE_COLOR[block.type] }}
-          />
-        </div>
-        <div className="mt-1 flex justify-between text-[10px] text-muted">
-          <span>{remaining}m left</span>
-          <span>{load} load</span>
+        <div className="mt-3 h-1 w-full overflow-hidden rounded-full bg-line/80">
+          <div className="h-full rounded-full" style={{ width: `${pct}%`, background: TYPE_COLOR[block.type] }} />
         </div>
 
         {focusTarget ? (
-          <p className="mt-3 border-l-2 border-system/40 pl-2 text-[11px] text-fg/80">
+          <p className="mt-3 border-l-2 border-line2 pl-2 text-[11px] text-fg/80">
             <span className="text-muted">focus: </span>
             {focusTarget}
           </p>
@@ -98,35 +94,35 @@ export function NowCard({
           {activeSessionId ? (
             <Link
               href={`/focus/${activeSessionId}`}
-              className="flex-1 border border-system/50 bg-system/10 px-3 py-2 text-center text-xs tracking-[0.18em] text-system transition-colors hover:bg-system/20"
+              className="flex-1 rounded-[2px] bg-system px-3 py-2 text-center text-[12px] font-medium text-white transition-opacity hover:opacity-90"
             >
-              RESUME SLOT →
+              Resume session →
             </Link>
           ) : runnable ? (
             <form action={start} className="flex-1">
               <button
                 type="submit"
-                className="w-full border border-system/50 bg-system/10 px-3 py-2 text-xs tracking-[0.18em] text-system transition-colors hover:bg-system/20"
+                className="w-full rounded-[2px] bg-system px-3 py-2 text-[12px] font-medium text-white transition-opacity hover:opacity-90"
               >
-                START SLOT ▶
+                Start session ▶
               </button>
             </form>
           ) : (
-            <div className="flex-1 border border-line px-3 py-2 text-center text-xs tracking-[0.18em] text-muted">
-              NO TIMER — RITUAL BLOCK
+            <div className="flex-1 rounded-[2px] border border-line px-3 py-2 text-center text-[11px] text-muted">
+              No timer — ritual block
             </div>
           )}
           <Link
             href="/focus"
-            className="border border-line px-3 py-2 text-xs tracking-[0.18em] text-muted transition-colors hover:border-line2 hover:text-fg"
+            className="rounded-[2px] border border-line px-3 py-2 text-[11px] text-muted transition-colors hover:text-fg"
           >
-            ALL
+            All slots
           </Link>
         </div>
 
         {next ? (
-          <div className="mt-3 flex items-center gap-2 border-t border-line pt-2 text-[10px] text-muted">
-            <span className="tracking-[0.18em]">NEXT</span>
+          <div className="mt-3 flex items-center gap-2 border-t border-line pt-2 text-[11px] text-muted">
+            <span>Next</span>
             <span className="tabular-nums">{minutesToLabel(next.startMin)}</span>
             <span className="truncate text-fg/70">{next.title}</span>
           </div>

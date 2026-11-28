@@ -5,15 +5,16 @@ import { submitMorningCheckin, type CheckinState } from "@/app/actions/checkin";
 
 const initial: CheckinState = {};
 
+const FIELD =
+  "mt-1 h-9 w-full rounded-[2px] border border-line bg-panel px-2.5 text-[13px] text-fg outline-none placeholder:text-muted/60 focus:border-system/70";
+
 function Scale({
   name,
   label,
-  hint,
   defaultValue = 3,
 }: {
   name: string;
   label: string;
-  hint?: string;
   defaultValue?: number;
 }) {
   const [value, setValue] = useState(defaultValue);
@@ -30,10 +31,10 @@ function Scale({
             type="button"
             onClick={() => setValue(n)}
             aria-pressed={value === n}
-            className={`h-7 flex-1 border text-[11px] tabular-nums transition-colors ${
+            className={`h-8 flex-1 rounded-[2px] border text-[11px] tabular-nums transition-colors ${
               value === n
-                ? "border-system/60 bg-system/15 text-system"
-                : "border-line text-muted hover:border-line2"
+                ? "border-system bg-system text-white"
+                : "border-line bg-panel/70 text-muted hover:border-line2"
             }`}
           >
             {n}
@@ -41,7 +42,6 @@ function Scale({
         ))}
       </div>
       <input type="hidden" name={name} value={value} />
-      {hint ? <p className="mt-1 text-[10px] text-muted/70">{hint}</p> : null}
     </div>
   );
 }
@@ -62,7 +62,7 @@ export function CheckinForm({ defaultSleep }: { defaultSleep: number }) {
             max={16}
             defaultValue={defaultSleep}
             required
-            className="mt-1 w-full border border-line bg-panel2 px-2 py-1.5 text-sm text-fg outline-none focus:border-system/60"
+            className={FIELD}
           />
         </label>
         <label className="block">
@@ -72,7 +72,7 @@ export function CheckinForm({ defaultSleep }: { defaultSleep: number }) {
             type="number"
             step="0.1"
             placeholder="—"
-            className="mt-1 w-full border border-line bg-panel2 px-2 py-1.5 text-sm text-fg outline-none placeholder:text-muted/50 focus:border-system/60"
+            className={FIELD}
           />
         </label>
       </div>
@@ -91,13 +91,13 @@ export function CheckinForm({ defaultSleep }: { defaultSleep: number }) {
           minLength={3}
           maxLength={200}
           placeholder="One sentence. The single thing that matters today."
-          className="mt-1 w-full border border-line bg-panel2 px-2 py-1.5 text-sm text-fg outline-none placeholder:text-muted/50 focus:border-system/60"
+          className={FIELD}
         />
       </label>
 
       <fieldset>
         <legend className="label">Load</legend>
-        <div className="mt-1.5 grid gap-1 sm:grid-cols-3">
+        <div className="mt-1.5 grid gap-1.5 sm:grid-cols-3">
           {(
             [
               ["MINIMUM", "6h · streak safe"],
@@ -107,7 +107,7 @@ export function CheckinForm({ defaultSleep }: { defaultSleep: number }) {
           ).map(([value, hint], i) => (
             <label
               key={value}
-              className="cursor-pointer border border-line px-2 py-1.5 text-[11px] text-muted transition-colors has-[:checked]:border-system/60 has-[:checked]:bg-system/10 has-[:checked]:text-system"
+              className="cursor-pointer rounded-[2px] border border-line bg-panel/70 px-2.5 py-2 text-[11px] text-muted transition-colors has-[:checked]:border-system has-[:checked]:bg-system/10 has-[:checked]:text-system"
             >
               <input
                 type="radio"
@@ -116,15 +116,15 @@ export function CheckinForm({ defaultSleep }: { defaultSleep: number }) {
                 defaultChecked={i === 1}
                 className="sr-only"
               />
-              <div className="tracking-[0.14em]">{value}</div>
-              <div className="text-[9px] text-muted/70">{hint}</div>
+              <div className="font-medium tracking-[0.1em]">{value}</div>
+              <div className="text-[9.5px] text-muted">{hint}</div>
             </label>
           ))}
         </div>
       </fieldset>
 
       {state.error ? (
-        <p className="border border-danger/40 bg-danger/10 px-2 py-1.5 text-[11px] text-danger">
+        <p className="rounded-[2px] border border-danger/40 bg-danger/10 px-2 py-1.5 text-[11px] text-danger">
           {state.error}
         </p>
       ) : null}
@@ -132,9 +132,9 @@ export function CheckinForm({ defaultSleep }: { defaultSleep: number }) {
       <button
         type="submit"
         disabled={pending}
-        className="w-full border border-system/50 bg-system/10 px-4 py-2.5 text-xs tracking-[0.25em] text-system transition-colors hover:bg-system/20 disabled:opacity-50"
+        className="w-full rounded-[2px] bg-system px-4 py-2.5 text-[12px] font-medium tracking-[0.08em] text-white transition-opacity hover:opacity-90 disabled:opacity-50"
       >
-        {pending ? "ACCEPTING…" : "ACCEPT DAILY QUEST"}
+        {pending ? "Accepting…" : "Accept daily quest"}
       </button>
     </form>
   );

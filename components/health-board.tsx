@@ -14,7 +14,7 @@ import { LevelUpOverlay } from "@/components/level-up";
 import { SPLIT_META, prescription, unitLabel } from "@/lib/workout";
 import type { WorkoutSplit } from "@/lib/generated/prisma/client";
 
-export type DungeonExercise = {
+export type HealthExercise = {
   id: string;
   slug: string;
   name: string;
@@ -25,7 +25,7 @@ export type DungeonExercise = {
   cap: number | null;
 };
 
-export type DungeonItem = {
+export type HealthItem = {
   id: string;
   exerciseId: string;
   setIndex: number;
@@ -33,26 +33,26 @@ export type DungeonItem = {
   done: boolean;
 };
 
-export type DungeonWorkout = {
+export type HealthWorkout = {
   id: string;
   completedAt: string | null;
   xp: number;
-  items: DungeonItem[];
+  items: HealthItem[];
 };
 
-export function DungeonBoard({
+export function HealthBoard({
   split,
   exercises,
   workout,
 }: {
   split: WorkoutSplit;
-  exercises: DungeonExercise[];
-  workout: DungeonWorkout | null;
+  exercises: HealthExercise[];
+  workout: HealthWorkout | null;
 }) {
   const meta = SPLIT_META[split];
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const [items, setItems] = useState<DungeonItem[]>(workout?.items ?? []);
+  const [items, setItems] = useState<HealthItem[]>(workout?.items ?? []);
   const [levelUp, setLevelUp] = useState<number | null>(null);
   const [gain, setGain] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -68,7 +68,7 @@ export function DungeonBoard({
     });
   }
 
-  function toggle(item: DungeonItem) {
+  function toggle(item: HealthItem) {
     if (cleared) return;
     setItems((prev) =>
       prev.map((i) => (i.id === item.id ? { ...i, done: !i.done } : i)),
@@ -122,12 +122,12 @@ export function DungeonBoard({
   }
 
   return (
-    <section className="panel panel-brackets" style={{ borderColor: cleared ? "#2BD98A55" : undefined }}>
+    <section className="panel panel-brackets" style={{ borderColor: cleared ? "color-mix(in srgb, var(--color-ok) 35%, transparent)" : undefined }}>
       <LevelUpOverlay level={levelUp} onDone={() => setLevelUp(null)} />
 
       <header className="flex items-center justify-between gap-2 border-b border-line px-4 py-2">
         <div className="flex items-center gap-2">
-          <span className="size-1.5" style={{ background: cleared ? "#2BD98A" : "#4DA3FF" }} />
+          <span className="size-1.5" style={{ background: cleared ? "#2f7d4f" : "#2f6f9f" }} />
           <h2 className="label">{meta.label}</h2>
           <span className="text-[9px] tracking-[0.14em] text-muted/60">{meta.focus.toUpperCase()}</span>
         </div>

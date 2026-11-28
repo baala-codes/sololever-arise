@@ -35,8 +35,8 @@ async function Timetable() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div>
-          <h1 className="text-lg font-semibold tracking-[0.2em] text-fg">TIMETABLE</h1>
-          <p className="text-[11px] text-muted">
+          <h1 className="text-[22px] font-semibold tracking-tight text-fg">Timetable</h1>
+          <p className="text-[11.5px] text-muted">
             {prettyDate(localDateKey())} · it is {minutesToLabel(minutes)} · {day.load} load
           </p>
         </div>
@@ -81,7 +81,7 @@ async function Timetable() {
       <SystemPanel
         title="Day plan"
         right={`${day.workTargetMin / 60}h work target`}
-        accent="#4DA3FF"
+        accent="#2f6f9f"
       >
         <Timeline blocks={day.blocks} minutesNow={minutes} />
       </SystemPanel>

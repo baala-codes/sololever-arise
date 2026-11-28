@@ -82,8 +82,8 @@ async function Heatmap() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-lg font-semibold tracking-[0.2em] text-fg">HEATMAP</h1>
-        <p className="text-[11px] text-muted">
+        <h1 className="text-[22px] font-semibold tracking-tight text-fg">Heatmap</h1>
+        <p className="text-[11.5px] text-muted">
           {prettyDate(todayKey)} · every block in its own colour · intensity is real focus, not intent
         </p>
       </div>
@@ -99,7 +99,7 @@ async function Heatmap() {
         <Stat label="Half-target streak" value={`${streak}d`} hint="today counts" />
       </div>
 
-      <SystemPanel title="Today · blocks by colour" right={day.load} accent="#4DA3FF">
+      <SystemPanel title="Today · blocks by colour" right={day.load} accent="#2f6f9f">
         <DayHeatmap
           blocks={day.blocks.map((b) => ({
             id: b.id,
@@ -127,7 +127,7 @@ async function Heatmap() {
                       className="h-full"
                       style={{
                         width: `${ratio * 100}%`,
-                        background: ratio >= 1 ? "#2BD98A" : TYPE_COLOR[b.type],
+                        background: ratio >= 1 ? "#2f7d4f" : TYPE_COLOR[b.type],
                       }}
                     />
                   </div>
@@ -144,7 +144,7 @@ async function Heatmap() {
         <MonthHeatmap days={heatDays} todayKey={todayKey} />
       </SystemPanel>
 
-      <SystemPanel title="Cleared by category" accent="#2BD98A">
+      <SystemPanel title="Cleared by category" accent="#2f7d4f">
         <ul className="divide-y divide-line/60">
           {[...perType.entries()]
             .sort((a, b) => b[1].planned - a[1].planned)

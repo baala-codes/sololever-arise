@@ -28,7 +28,8 @@ async function Session({ params }: { params: Promise<{ sessionId: string }> }) {
     : [];
 
   return (
-    <Runner
+    <div className="scene-focus min-h-[calc(100dvh-6rem)] py-2">
+      <Runner
       sessionId={session.id}
       blockTitle={session.block.title}
       subtitle={session.block.subtitle}
@@ -40,9 +41,12 @@ async function Session({ params }: { params: Promise<{ sessionId: string }> }) {
         kind: r.kind,
         plannedMs: r.plannedMs,
         startedAt: r.startedAt ? r.startedAt.toISOString() : null,
+        pausedAt: r.pausedAt ? r.pausedAt.toISOString() : null,
+        pausedTotalMs: r.pausedTotalMs,
         focusedMs: r.focusedMs,
         status: r.status,
       }))}
-    />
+      />
+    </div>
   );
 }

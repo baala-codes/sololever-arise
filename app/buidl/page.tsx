@@ -6,7 +6,7 @@ import { getOrCreateDay } from "@/lib/day-service";
 import { LaneBoard, type Lane } from "@/components/lane-board";
 import { ProjectBoard, type ProjectView } from "@/components/project-board";
 import { SystemPanel } from "@/components/system-panel";
-import { AGENT_META, countdownLabel, daysBetween } from "@/lib/warroom";
+import { AGENT_META, countdownLabel, daysBetween } from "@/lib/buidl";
 
 export default function Page() {
   return (
@@ -18,12 +18,12 @@ export default function Page() {
         </div>
       }
     >
-      <WarRoom />
+      <Buidl />
     </Suspense>
   );
 }
 
-async function WarRoom() {
+async function Buidl() {
   await connection();
   const day = await getOrCreateDay();
 
@@ -73,8 +73,8 @@ async function WarRoom() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-lg font-semibold tracking-[0.2em] text-fg">WAR ROOM</h1>
-        <p className="text-[11px] text-muted">
+        <h1 className="text-[22px] font-semibold tracking-tight text-fg">Buidl</h1>
+        <p className="text-[11.5px] text-muted">
           {prettyDate(localDateKey())} · dispatch work you do not have to babysit · merge only what
           you reviewed
         </p>
@@ -98,7 +98,7 @@ async function WarRoom() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_1.15fr]">
         <div className="space-y-4">
-          <SystemPanel title="Lanes" right="violet" accent="#8B5CF6">
+          <SystemPanel title="Lanes" right="violet" accent="#6f5aa8">
             <LaneBoard
               lanes={lanes}
               projects={projects
@@ -107,7 +107,7 @@ async function WarRoom() {
             />
           </SystemPanel>
 
-          <SystemPanel title="Lane states" right="chain" accent="#8B5CF6">
+          <SystemPanel title="Lane states" right="chain" accent="#6f5aa8">
             <ul className="space-y-1 px-4 py-3">
               {(Object.keys(AGENT_META) as (keyof typeof AGENT_META)[]).map((key) => (
                 <li key={key} className="flex items-center gap-2 text-[10px]">

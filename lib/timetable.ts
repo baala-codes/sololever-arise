@@ -147,14 +147,14 @@ export const DAY_TEMPLATE: TemplateBlock[] = [
 ];
 
 export const TYPE_COLOR: Record<BlockType, string> = {
-  RITUAL: "#7C8DA6",
-  DEEP_WORK: "#4DA3FF",
-  LEARNING: "#38D9C0",
-  MEAL: "#E8A33D",
-  RECOVERY: "#8B5CF6",
-  PHYSICAL: "#2BD98A",
-  SOCIAL: "#E86AA6",
-  SLEEP: "#3A4A5E",
+  RITUAL: "#8a8474",
+  DEEP_WORK: "#2f6f9f",
+  LEARNING: "#2f8a7c",
+  MEAL: "#b07a20",
+  RECOVERY: "#6f5aa8",
+  PHYSICAL: "#2f7d4f",
+  SOCIAL: "#a34d7a",
+  SLEEP: "#5b6675",
 };
 
 export const TYPE_LABEL: Record<BlockType, string> = {

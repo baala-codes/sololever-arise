@@ -1,8 +1,8 @@
 # Project ARISE — Personal Leveling System
 
-> A single-user, Solo-Leveling-styled operating system for one hunter: 12h of deep work, a calisthenics dungeon, parallel hackathon agents, and a DSA grind aimed at a lucrative SDE-1 offer.
+> A single-user, Solo-Leveling-styled operating system for one hunter: 12h of deep work, a calisthenics health, parallel hackathon agents, and a DSA grind aimed at a lucrative SDE-1 offer.
 
-**Status:** v1 + v1.1 shipped — core loop (M1–M4), day heatmap, workout dungeon, DSA arena, shadow-agent lanes with the hackathon war room (M7), the readiness/funnel report (M8) and PWA + web push. See `README.md` for the live feature table; §10 lists what is left.
+**Status:** v1 + v1.1 shipped — core loop (M1–M4), day heatmap, health section, DSA arena, shadow-agent lanes with the hackathon buidl (M7), the readiness/funnel report (M8) and PWA + web push. See `README.md` for the live feature table; §10 lists what is left.
 **Owner:** you (solo dev, solo user)
 **Docs:** this file = product + build plan. `docs/technical-spec.md` = stack, schema, timer engine, animation spec.
 
@@ -12,9 +12,9 @@
 
 | Question | Answer |
 |---|---|
-| What is this? | A web app that runs your day as a game: morning check-in → timed work slots → workout dungeon → evening shutdown, with XP, levels, ranks, streaks and Solo-Leveling "System" UI animations. |
+| What is this? | A web app that runs your day as a game: morning check-in → timed work slots → health section → evening shutdown, with XP, levels, ranks, streaks and Solo-Leveling "System" UI animations. |
 | Who uses it? | Exactly one person. No signup, no multi-tenant, no social. |
-| Core loop | Check-in (07:30) → 4–5 timed slots → egg/hair-oil/tea reminders → workout dungeon → shutdown + journal (22:30) → midnight rollover scores the day and pays XP. |
+| Core loop | Check-in (07:30) → 4–5 timed slots → egg/hair-oil/tea reminders → health section → shutdown + journal (22:30) → midnight rollover scores the day and pays XP. |
 | The one metric that matters | **XP earned today**. Everything else (problems solved, pomodoros, reps, applications) feeds it. |
 | Build size | ~40 hours across 6 build days → usable MVP after build day 3. |
 | Stack | Next.js 15 (App Router, TS) + Tailwind + Framer Motion + Prisma + Postgres (Neon) + PWA. Details in the tech spec. |
@@ -131,7 +131,7 @@ A full-screen System alert opens at 07:30 and blocks the app until answered. Fie
 2. One line: what actually happened today.
 3. `sleepBy 23:00` confirmation → the only habit that gates tomorrow's streak.
 
-### 3.5 The workout dungeon (your numbers, made runnable)
+### 3.5 The health section (your numbers, made runnable)
 
 Targets from your spec, split so they're achievable:
 
@@ -148,9 +148,9 @@ Targets from your spec, split so they're achievable:
 | Bridge up | — (unspecified) | 3 × 15 | Block B |
 | Plank | — (unspecified) | 3 × 45s | Block B |
 
-**Volume check:** ~355 push/pull/core reps + 2000 skips/day. That is a real athlete's workload. The app therefore auto-scales: it prescribes `ceil(target × progression)` where `progression` starts at **0.6** and rises 5% per week-of-full-completion, capped at 1.0, and drops 10% if two consecutive sessions are marked `too hard`. You never see "50 pull-ups" on day one; you see "30" and it climbs. Your stated targets become the *level-10* version of the dungeon.
+**Volume check:** ~355 push/pull/core reps + 2000 skips/day. That is a real athlete's workload. The app therefore auto-scales: it prescribes `ceil(target × progression)` where `progression` starts at **0.6** and rises 5% per week-of-full-completion, capped at 1.0, and drops 10% if two consecutive sessions are marked `too hard`. You never see "50 pull-ups" on day one; you see "30" and it climbs. Your stated targets become the *level-10* version of the health section.
 
-XP: 10 per completed set · +20 for completing all sets of a movement · +150 for a full dungeon clear · +100 for 2000 skips.
+XP: 10 per completed set · +20 for completing all sets of a movement · +150 for a full health clear · +100 for 2000 skips.
 
 ### 3.6 Dual-lane sessions and shadow agents
 
@@ -183,7 +183,7 @@ A session can have **1 primary lane + N background lanes**:
 | Habit: sleep by 23:00 | 80 |
 | Exercise set | 10 |
 | Movement fully completed | 20 |
-| Dungeon clear | 150 |
+| health clear | 150 |
 | DSA: Easy / Medium / Hard | 30 / 60 / 120 |
 | DSA: first-ever solve of a *new pattern* | +100 |
 | DDIA chapter finished | 200 |
@@ -201,7 +201,7 @@ A session can have **1 primary lane + N background lanes**:
 
 | Stat | Fed by |
 |---|---|
-| STR | workout volume, dungeon clears |
+| STR | workout volume, health clears |
 | INT | DSA XP, cohort XP, DDIA XP |
 | AGI | applications sent, hackathon submissions, context-switch under budget |
 | VIT | sleep, meals, habits, recovery blocks |
@@ -229,7 +229,7 @@ Stat value = `floor(sqrt(statXP / 40))`. Each level-up grants **3 free points** 
 Nine modules. Each one is "done" only when its criteria pass.
 
 ### M1 — Command Center (home)
-The status window. Top strip: level, rank, XP bar, streak, today's score. Body: **Now Card** (current block, time left, one primary button), **Next Card**, **Quest Board** (today's items with checkboxes), **Lane Strip** (shadow agents + their states), **Today's Dungeon progress**.
+The status window. Top strip: level, rank, XP bar, streak, today's score. Body: **Now Card** (current block, time left, one primary button), **Next Card**, **Quest Board** (today's items with checkboxes), **Lane Strip** (shadow agents + their states), **Today's health progress**.
 
 - *Done when:* loads in <1s on local data, reflects a completed action within 200ms without a reload, and works at 375px width.
 
@@ -248,7 +248,7 @@ Full-screen focus mode. Per-slot timer with rounds, per-round start/pause/abando
 
 - *Done when:* the timer stays accurate across tab-close/reopen (reconstruction from timestamps, not interval counting), a mid-round refresh loses nothing, and audible + desktop-notification alerts fire at round end.
 
-### M5 — Workout dungeon
+### M5 — health section
 Block A / Block B checklist with per-set rep entry, per-movement progress, auto-scaled targets, rest timer between sets, RPE 1–5 after each block, and a mini "damage dealt" animation per completed set.
 
 - *Done when:* partial sets can be saved honestly (e.g. 30/40), progression adjusts after the session, and history shows volume per movement per week.
@@ -258,7 +258,7 @@ Log a problem: name, link, platform, difficulty, patterns (multi-select from a f
 
 - *Done when:* the revisit queue surfaces due problems in the Now Card, pattern radar renders 14 patterns, and a duplicate URL is detected.
 
-### M7 — Hackathon war room
+### M7 — Hackathon buidl
 Projects with deadline, current phase (idea/build/polish/submit), linked repos, **shadow-agent dispatch queue**, time spent, and a submission checklist. Sprint mode pulls hours from the debt bank and shows a live countdown.
 
 - *Done when:* agent states transition cleanly, a project's time totals reconcile with session records, and the checklist blocks "submitted" until required items are ticked.
@@ -312,8 +312,8 @@ Each day ends in something you can actually use that evening. No day is a refact
 | **1. Core data + Command Center** (7h) | Schema, seed (timetable, exercises, habits, patterns), XP ledger service, status window with real DB data, Now Card | you open the app and see today's real schedule | XP award creates a ledger row and the bar moves |
 | **2. Check-in + timetable** (7h) | M2, M3 fully: morning gate, evening shutdown, timeline, edits, day rollover job | you run your real morning and evening through it | missed check-in recoverable until 12:00; rollover idempotent |
 | **3. Slot runner** (8h) | M4: timestamp-based timer engine, rounds, breaks with micro-tasks, notifications, focus % tracking, context-switch counter | **usable MVP** — you can run a whole real day | timer survives refresh/close; a full 3h slot logs 3 rounds |
-| **4. Dungeon + DSA** (7h) | M5, M6: set logging, progression scaling, DSA entry with patterns, spaced-repetition queue, pattern radar | you log a real workout and 3 real problems | revisit queue surfaces tomorrow's due problems in Now Card |
-| **5. Shadow lanes + war room** (5h) | M7: agent states, dispatch queue, dual-lane sessions, slot debt bank, sprint mode | you dispatch an agent at 21:00 and see it in the morning | agent credits require a completed sleep habit |
+| **4. health + DSA** (7h) | M5, M6: set logging, progression scaling, DSA entry with patterns, spaced-repetition queue, pattern radar | you log a real workout and 3 real problems | revisit queue surfaces tomorrow's due problems in Now Card |
+| **5. Shadow lanes + buidl** (5h) | M7: agent states, dispatch queue, dual-lane sessions, slot debt bank, sprint mode | you dispatch an agent at 21:00 and see it in the morning | agent credits require a completed sleep habit |
 | **6. Gamification + polish** (6h) | The 6 animations, level-up, rank-up, penalty quest, status window charts, PWA + notifications, export/import, reduced motion | it feels like the System | reduced-motion pass, a11y pass, 3 consecutive real days logged |
 
 **Sequencing rule:** ship from day 3 and use it daily. Build days 4–6 with real data from your own days — every gamification number gets tuned by what actually happened (e.g. you'll discover the 25-XP pomodoro is too cheap or too expensive within 2 days).
@@ -362,11 +362,11 @@ social/leaderboards · mobile native app · AI coach · calendar sync · multi-u
 
 - **Day heatmap** (`/heatmap`) — 24h strip with every block in its own colour, per-block focus
   bars, and a 12-week intensity grid. See `lib/heat.ts` for the ramp.
-- **Workout dungeon** (`/dungeon`) — two floors a day, per-set logging, 150 XP per clear, and
+- **health section** (`/health`) — two floors a day, per-set logging, 150 XP per clear, and
   auto-progression (a fully-hit exercise gains its increment, up to a cap).
 - **DSA arena** (`/arena`) — problem log with pattern tagging, SM-2-lite review queue (AGAIN / HARD /
   GOOD / EASY), and pattern coverage against an 8-problem target.
-- **War room** (`/warroom`) — shadow-agent lanes with explicit states (`DISPATCHED → RUNNING →
+- **Buidl** (`/buidl`) — shadow-agent lanes with explicit states (`DISPATCHED → RUNNING →
   REVIEW → MERGED`, 60 XP on merge) and a `needsMe` flag, plus hackathon projects with a deadline,
   phase, and a submission checklist that blocks the submit button (400 XP).
 - **Report** (`/report`) — SDE-1 readiness out of 100 (problems 40 · patterns 20 · cohort 15 ·

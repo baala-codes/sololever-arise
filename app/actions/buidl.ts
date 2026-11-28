@@ -9,10 +9,10 @@ import {
   PHASE_ORDER,
   XP_AGENT_MERGED,
   XP_HACKATHON_SUBMIT,
-} from "@/lib/warroom";
+} from "@/lib/buidl";
 import type { AgentStatus, ProjectPhase } from "@/lib/generated/prisma/client";
 
-export type WarRoomResult = {
+export type BuidlResult = {
   ok: boolean;
   error?: string;
   id?: string;
@@ -41,7 +41,7 @@ export async function dispatchAgent(
   title: string,
   note = "",
   projectId: string | null = null,
-): Promise<WarRoomResult> {
+): Promise<BuidlResult> {
   const clean = title.trim().slice(0, MAX_TITLE);
   if (!clean) return { ok: false, error: "Name the task before dispatching." };
 
@@ -62,7 +62,7 @@ export async function dispatchAgent(
 }
 
 /** Push a lane to its next state. Merging pays XP exactly once per agent. */
-export async function advanceAgent(id: string): Promise<WarRoomResult> {
+export async function advanceAgent(id: string): Promise<BuidlResult> {
   const agent = await prisma.agent.findUnique({ where: { id } });
   if (!agent) return { ok: false, error: "Lane not found." };
 
@@ -106,13 +106,13 @@ export async function advanceAgent(id: string): Promise<WarRoomResult> {
   };
 }
 
-export async function toggleNeedsMe(id: string, value: boolean): Promise<WarRoomResult> {
+export async function toggleNeedsMe(id: string, value: boolean): Promise<BuidlResult> {
   await prisma.agent.update({ where: { id }, data: { needsMe: value } });
   refresh();
   return { ok: true };
 }
 
-export async function abandonAgent(id: string): Promise<WarRoomResult> {
+export async function abandonAgent(id: string): Promise<BuidlResult> {
   const agent = await prisma.agent.findUnique({ where: { id } });
   if (!agent) return { ok: false, error: "Lane not found." };
   if (agent.status === "MERGED") return { ok: false, error: "Merged lanes stay merged." };
@@ -128,7 +128,7 @@ export async function createProject(
   name: string,
   deadline: string | null,
   repoUrl = "",
-): Promise<WarRoomResult> {
+): Promise<BuidlResult> {
   const clean = name.trim().slice(0, MAX_TITLE);
   if (!clean) return { ok: false, error: "Name the project." };
 
@@ -151,7 +151,7 @@ export async function createProject(
   return { ok: true };
 }
 
-export async function setPhase(projectId: string, phase: ProjectPhase): Promise<WarRoomResult> {
+export async function setPhase(projectId: string, phase: ProjectPhase): Promise<BuidlResult> {
   if (!PHASE_ORDER.includes(phase) || phase === "SUBMITTED") {
     return { ok: false, error: "Submit through the checklist, not the phase selector." };
   }
@@ -160,7 +160,7 @@ export async function setPhase(projectId: string, phase: ProjectPhase): Promise<
   return { ok: true };
 }
 
-export async function addChecklistItem(projectId: string, label: string): Promise<WarRoomResult> {
+export async function addChecklistItem(projectId: string, label: string): Promise<BuidlResult> {
   const clean = label.trim().slice(0, 160);
   if (!clean) return { ok: false, error: "Checklist item needs a label." };
 
@@ -172,7 +172,7 @@ export async function addChecklistItem(projectId: string, label: string): Promis
   return { ok: true };
 }
 
-export async function toggleChecklistItem(id: string): Promise<WarRoomResult> {
+export async function toggleChecklistItem(id: string): Promise<BuidlResult> {
   const item = await prisma.checklistItem.findUnique({ where: { id } });
   if (!item) return { ok: false, error: "Item not found." };
 
@@ -184,20 +184,20 @@ export async function toggleChecklistItem(id: string): Promise<WarRoomResult> {
   return { ok: true };
 }
 
-export async function removeChecklistItem(id: string): Promise<WarRoomResult> {
+export async function removeChecklistItem(id: string): Promise<BuidlResult> {
   await prisma.checklistItem.delete({ where: { id } });
   refresh();
   return { ok: true };
 }
 
-export async function deleteProject(projectId: string): Promise<WarRoomResult> {
+export async function deleteProject(projectId: string): Promise<BuidlResult> {
   await prisma.project.delete({ where: { id: projectId } });
   refresh();
   return { ok: true };
 }
 
 /** Submission is gated on a complete checklist — that is the whole point of it. */
-export async function submitProject(projectId: string): Promise<WarRoomResult> {
+export async function submitProject(projectId: string): Promise<BuidlResult> {
   const project = await prisma.project.findUnique({
     where: { id: projectId },
     include: { checklist: true },

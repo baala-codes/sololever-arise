@@ -43,24 +43,18 @@ export function QuestBoard({ habits }: { habits: HabitItem[] }) {
   return (
     <div>
       <LevelUpOverlay level={levelUp} onDone={() => setLevelUp(null)} />
-      <div className="flex items-center justify-between border-b border-line px-4 py-2 text-[10px] tracking-[0.14em] text-muted">
-        <span>DAILY QUESTS</span>
-        <span className="tabular-nums">
-          {doneCount}/{items.length}
-        </span>
-      </div>
       <ul>
         {items.map((habit) => (
-          <li key={habit.slug} className="relative border-b border-line/60 last:border-b-0">
+          <li key={habit.slug} className="relative border-b border-line/70 last:border-b-0">
             <button
               type="button"
               onClick={() => toggle(habit.slug)}
               disabled={pending}
-              className="group flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-system/5 disabled:opacity-70"
+              className="group flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors hover:bg-panel2/70 disabled:opacity-70"
             >
               <span
                 aria-hidden
-                className={`grid size-4 shrink-0 place-items-center border text-[9px] transition-colors ${
+                className={`grid size-[15px] shrink-0 place-items-center rounded-[2px] border text-[9px] transition-colors ${
                   habit.done
                     ? "border-ok/60 bg-ok/15 text-ok"
                     : "border-line2 text-transparent group-hover:border-muted"
@@ -69,23 +63,23 @@ export function QuestBoard({ habits }: { habits: HabitItem[] }) {
                 ✓
               </span>
               <span
-                className={`min-w-0 flex-1 truncate text-xs ${
+                className={`min-w-0 flex-1 truncate text-[12.5px] ${
                   habit.done ? "text-muted line-through" : "text-fg"
                 }`}
               >
                 {habit.label}
-                {habit.core ? <span className="ml-2 text-[9px] text-danger/80">CORE</span> : null}
+                {habit.core ? <span className="ml-2 text-[9px] text-danger">core</span> : null}
               </span>
               <span className="shrink-0 text-[10px] tabular-nums text-muted">
-                {habit.atMin !== null ? minutesToLabel(habit.atMin) : "--:--"}
+                {habit.atMin !== null ? minutesToLabel(habit.atMin) : "—"}
               </span>
-              <span className="w-10 shrink-0 text-right text-[10px] tabular-nums text-ok/80">
+              <span className="w-9 shrink-0 text-right text-[10px] tabular-nums text-ok/80">
                 +{habit.xp}
               </span>
             </button>
             {gain?.slug === habit.slug ? (
               <motion.span
-                className="pointer-events-none absolute top-1 right-14 text-[11px] font-semibold text-ok"
+                className="pointer-events-none absolute top-1 right-12 text-[11px] font-semibold text-ok"
                 initial={{ opacity: 1, y: 4 }}
                 animate={{ opacity: 0, y: -16 }}
                 transition={{ duration: 1.1 }}
@@ -96,6 +90,12 @@ export function QuestBoard({ habits }: { habits: HabitItem[] }) {
           </li>
         ))}
       </ul>
+      <div className="flex items-center justify-between border-t border-line px-4 py-2 text-[10px] text-muted">
+        <span>
+          {doneCount}/{items.length} quests cleared
+        </span>
+        <span>tap to log · pays xp</span>
+      </div>
     </div>
   );
 }

@@ -79,7 +79,10 @@ export function MonthHeatmap({ days, todayKey }: { days: HeatDay[]; todayKey: st
                         width: CELL,
                         height: CELL,
                         background: future ? "transparent" : heatColor(ratio),
-                        outline: dateKey === todayKey ? "1px solid #7CE7FF" : "1px solid #202833",
+                        outline:
+                          dateKey === todayKey
+                            ? "1px solid var(--color-fg)"
+                            : "1px solid var(--color-line)",
                         outlineOffset: -1,
                         opacity: future ? 0.25 : 1,
                       }}

@@ -1,3 +1,5 @@
+// Chennai runs on IST, which IANA only publishes as Asia/Kolkata (Asia/Chennai
+// is not a valid zone id), so the canonical id is the Chennai clock.
 export const APP_TZ = process.env.APP_TZ ?? "Asia/Kolkata";
 
 const partsFmt = new Intl.DateTimeFormat("en-CA", {

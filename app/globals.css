@@ -1,42 +1,90 @@
 @import "tailwindcss";
 
+/* Diamond Grotesk (Beatriz Lima, Marco Antunes, Mariana Braga · CC0 1.0).
+   Single regular master with an italic axis, self-hosted from /public/fonts. */
+@font-face {
+  font-family: "Diamond Grotesk";
+  src: url("/fonts/DiamondGrotesk-VF.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Orbitron carries only the ARISE wordmark — the geometric system face. */
+@font-face {
+  font-family: "Orbitron";
+  src: url("/fonts/Orbitron-VF.ttf") format("truetype");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @theme {
-  --color-bg: #0a0e14;
-  --color-panel: #11161f;
-  --color-panel2: #0d121a;
-  --color-line: #1e2733;
-  --color-line2: #283344;
-  --color-system: #4da3ff;
-  --color-shadow: #8b5cf6;
-  --color-danger: #ff3b4e;
-  --color-ok: #2bd98a;
-  --color-amber: #e8a33d;
-  --color-fg: #d6e2f0;
-  --color-muted: #8496ad;
-  --font-mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+  --color-bg: #f2ece0;
+  --color-panel: #fffdf8;
+  --color-panel2: #f7f2e7;
+  --color-line: #ddd4c2;
+  --color-line2: #c6bba6;
+  --color-system: #2f6f9f;
+  --color-shadow: #6f5aa8;
+  --color-danger: #a83a35;
+  --color-ok: #2f7d4f;
+  --color-amber: #a76f18;
+  --color-fg: #23211c;
+  --color-muted: #716a5c;
+  --font-sans: "Diamond Grotesk", sans-serif;
+  --font-mono: "Diamond Grotesk", monospace;
+  --font-brand: "Orbitron", "Diamond Grotesk", sans-serif;
 }
 
 @layer base {
   html {
-    color-scheme: dark;
-    background: var(--color-bg);
+    color-scheme: light;
+    background-color: #e9e2d2;
+    /* The painting is the app's canvas; the wash keeps foreground text legible. */
+    background-image:
+      linear-gradient(rgba(247, 243, 234, 0.55), rgba(247, 243, 234, 0.73)),
+      url("/bg-dashboard.jpg");
+    background-size: cover, cover;
+    background-position: center, center 40%;
+    background-repeat: no-repeat, no-repeat;
+    background-attachment: fixed, fixed;
+  }
+
+  html:has(.scene-focus) {
+    background-image:
+      linear-gradient(rgba(26, 9, 9, 0.4), rgba(26, 9, 9, 0.5)),
+      url("/bg-focus.jpg");
+    background-position: center, center 28%;
+  }
+
+  /* The route wins over the DOM: Next leaves the previous page mounted (hidden)
+     after navigation, which would otherwise keep the pomodoro painting alive. */
+  html[data-scene="focus"] {
+    background-image:
+      linear-gradient(rgba(26, 9, 9, 0.4), rgba(26, 9, 9, 0.5)),
+      url("/bg-focus.jpg");
+    background-position: center, center 28%;
+  }
+
+  html[data-scene="home"] {
+    background-image:
+      linear-gradient(rgba(247, 243, 234, 0.55), rgba(247, 243, 234, 0.73)),
+      url("/bg-dashboard.jpg");
+    background-position: center, center 40%;
   }
 
   body {
-    background-color: var(--color-bg);
-    background-image:
-      linear-gradient(rgba(30, 39, 51, 0.55) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(30, 39, 51, 0.55) 1px, transparent 1px);
-    background-size: 48px 48px;
-    background-attachment: fixed;
+    min-height: 100%;
+    background-color: transparent;
     color: var(--color-fg);
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-feature-settings: "tnum" 1;
     -webkit-font-smoothing: antialiased;
   }
 
   ::selection {
-    background: rgba(77, 163, 255, 0.28);
+    background: rgba(47, 111, 159, 0.2);
   }
 
   button {
@@ -44,44 +92,42 @@
   }
 }
 
-/* ---------- System chrome ---------- */
+/* ---------- Cards ---------- */
 
+/* The whole product sits on glass: every card blurs the painting behind it. */
 .panel {
   position: relative;
-  background: color-mix(in srgb, var(--color-panel) 88%, transparent);
-  border: 1px solid var(--color-line);
+  background: color-mix(in srgb, var(--color-panel) 32%, transparent);
+  border: 1px solid color-mix(in srgb, #ffffff 55%, var(--color-line));
+  border-radius: 14px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.55) inset,
+    0 12px 32px rgba(60, 48, 30, 0.07);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  backdrop-filter: blur(14px) saturate(120%);
 }
 
-.panel-brackets::before,
-.panel-brackets::after {
-  content: "";
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  border-color: var(--color-system);
-  opacity: 0.55;
-  pointer-events: none;
+/* Pomodoro only: frosted glass over the vagabond scene so the art stays visible. */
+.scene-focus .panel {
+  background: rgba(26, 13, 12, 0.34);
+  border-color: rgba(248, 236, 228, 0.16);
+  box-shadow:
+    0 18px 60px rgba(0, 0, 0, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.08) inset;
+  -webkit-backdrop-filter: blur(18px) saturate(115%);
+  backdrop-filter: blur(18px) saturate(115%);
 }
 
-.panel-brackets::before {
-  top: -1px;
-  left: -1px;
-  border-top: 1px solid;
-  border-left: 1px solid;
-}
-
-.panel-brackets::after {
-  bottom: -1px;
-  right: -1px;
-  border-bottom: 1px solid;
-  border-right: 1px solid;
+.panel-solid {
+  background: var(--color-panel);
 }
 
 .label {
   font-size: 10px;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-muted);
+  font-weight: 500;
 }
 
 .hairline {
@@ -90,18 +136,76 @@
 }
 
 .grid-fade {
-  background-image: radial-gradient(ellipse at top, rgba(77, 163, 255, 0.08), transparent 60%);
+  background: none;
 }
+
+/* ---------- Focus rail (pomodoro only) ---------- */
+
+/* Warm dark grain: the pomodoro room's sidebar carries the texture of the
+   vagabond scene instead of reading like the plain light chrome. */
+.rail-focus {
+  --color-panel: rgba(38, 21, 18, 0.72);
+  --color-panel2: rgba(58, 34, 29, 0.72);
+  --color-line: rgba(247, 236, 229, 0.16);
+  --color-line2: rgba(247, 236, 229, 0.34);
+  --color-fg: #f7ece5;
+  --color-muted: #cbb4a9;
+  --color-system: #c9483a;
+  --color-ok: #4f9d6a;
+  --color-amber: #c08a2e;
+  --color-danger: #d1493f;
+  background-color: rgba(27, 18, 16, 0.45);
+}
+
+/* The grain crossfades in when the rail switches rooms. */
+.rail-texture {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  pointer-events: none;
+  opacity: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='0.85'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg, rgba(255, 236, 220, 0.055) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(135deg, rgba(255, 236, 220, 0.045) 0 1px, transparent 1px 9px),
+    radial-gradient(130% 70% at 100% 0%, rgba(201, 72, 58, 0.24), transparent 62%),
+    linear-gradient(180deg, rgba(42, 25, 22, 0.55) 0%, rgba(23, 15, 14, 0.62) 70%, rgba(18, 12, 11, 0.66) 100%);
+  background-size: 160px 160px, auto, auto, auto, auto;
+  background-blend-mode: overlay, overlay, normal, normal, normal;
+}
+
+.rail-focus .rail-texture {
+  opacity: 1;
+}
+
+/* ---------- Focus scene (pomodoro only) ---------- */
+
+.scene-focus {
+  color: #f7ece5;
+  --color-panel: #2a1714;
+  --color-panel2: #3a221d;
+  --color-line: rgba(247, 236, 229, 0.16);
+  --color-line2: rgba(247, 236, 229, 0.32);
+  --color-fg: #f7ece5;
+  --color-muted: #cbb4a9;
+  --color-system: #c9483a;
+  --color-ok: #4f9d6a;
+  --color-amber: #c08a2e;
+  --color-shadow: #8f7ac9;
+  --color-danger: #d1493f;
+}
+
+
 
 /* ---------- Motion ---------- */
 
 @keyframes pulse-ring {
   0%,
   100% {
-    opacity: 0.25;
+    opacity: 0.4;
   }
   50% {
-    opacity: 0.6;
+    opacity: 1;
   }
 }
 
@@ -109,35 +213,8 @@
   animation: pulse-ring 2s ease-in-out infinite;
 }
 
-@keyframes scan {
-  from {
-    transform: translateY(-100%);
-  }
-  to {
-    transform: translateY(100%);
-  }
-}
-
-.scanline {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.scanline::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  height: 40%;
-  background: linear-gradient(to bottom, transparent, rgba(77, 163, 255, 0.05), transparent);
-  animation: scan 6s linear infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .ring-live,
-  .scanline::after {
+  .ring-live {
     animation: none;
   }
 }

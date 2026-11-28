@@ -84,6 +84,8 @@ model DayLog {
   shutdownAt    DateTime?
   journal       String?
   top3          Json?
+  /** Daily sweep: DM channels, mailboxes, LeetCode/Codeforces, crypto podcasts. */
+  updates       Json?
   focusMinutes  Int        @default(0)
   workTargetMin Int        @default(660)
   score         Int?
@@ -150,6 +152,9 @@ model Round {
   startedAt  DateTime?
   endedAt    DateTime?
   focusedMs  Int         @default(0)
+  /** Time already banked off the clock by previous pauses. */
+  pausedTotalMs Int      @default(0)
+  pausedAt   DateTime?
   status     RoundStatus @default(PENDING)
   notifiedAt DateTime?
 
@@ -179,7 +184,7 @@ model HabitLog {
   @@unique([dayId, habitId])
 }
 
-// ---------- workout dungeon ----------
+// ---------- health · workout floors ----------
 
 enum WorkoutSplit {
   A
@@ -236,82 +241,7 @@ model WorkoutItem {
   @@unique([workoutId, exerciseId, setIndex])
 }
 
-// ---------- DSA arena ----------
-
-enum Difficulty {
-  EASY
-  MEDIUM
-  HARD
-}
-
-enum ProblemStatus {
-  TODO
-  SOLVED
-  REVISIT
-}
-
-enum Pattern {
-  ARRAYS
-  STRINGS
-  HASHMAP
-  TWO_POINTERS
-  SLIDING_WINDOW
-  BINARY_SEARCH
-  STACK
-  LINKED_LIST
-  TREES
-  HEAP
-  GRAPHS
-  DP
-  GREEDY
-  BACKTRACKING
-  TRIES
-  BITS
-  MATH
-  INTERVALS
-  DESIGN
-}
-
-enum ReviewGrade {
-  AGAIN
-  HARD
-  GOOD
-  EASY
-}
-
-model Problem {
-  id           String        @id @default(cuid())
-  slug         String        @unique
-  title        String
-  url          String?
-  difficulty   Difficulty    @default(MEDIUM)
-  pattern      Pattern
-  status       ProblemStatus @default(TODO)
-  attempts     Int           @default(0)
-  notes        String?
-  ease         Float         @default(2.5)
-  intervalDays Int           @default(0)
-  dueAt        DateTime?     @db.Date
-  solvedAt     DateTime?
-  createdAt    DateTime      @default(now())
-  reviews      Review[]
-
-  @@index([dueAt])
-  @@index([pattern])
-}
-
-model Review {
-  id           String      @id @default(cuid())
-  problemId    String
-  problem      Problem     @relation(fields: [problemId], references: [id], onDelete: Cascade)
-  grade        ReviewGrade
-  intervalDays Int
-  at           DateTime    @default(now())
-
-  @@index([problemId])
-}
-
-// ---------- hackathon war room ----------
+// ---------- hackathon buidl ----------
 
 enum AgentStatus {
   DISPATCHED

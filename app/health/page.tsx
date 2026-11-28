@@ -3,19 +3,19 @@ import { connection } from "next/server";
 import { prisma } from "@/lib/db";
 import { localDateKey, prettyDate } from "@/lib/day";
 import { getOrCreateDay } from "@/lib/day-service";
-import { DungeonBoard, type DungeonWorkout } from "@/components/dungeon-board";
+import { HealthBoard, type HealthWorkout } from "@/components/health-board";
 import { SystemPanel } from "@/components/system-panel";
 import { SPLIT_META, prescription, unitLabel } from "@/lib/workout";
 
 export default function Page() {
   return (
     <Suspense fallback={<div className="panel h-96 animate-pulse" />}>
-      <Dungeon />
+      <Health />
     </Suspense>
   );
 }
 
-async function Dungeon() {
+async function Health() {
   await connection();
   const day = await getOrCreateDay();
 
@@ -33,7 +33,7 @@ async function Dungeon() {
     }),
   ]);
 
-  const toWorkout = (split: "A" | "B"): DungeonWorkout | null => {
+  const toWorkout = (split: "A" | "B"): HealthWorkout | null => {
     const w = workouts.find((x) => x.split === split);
     if (!w) return null;
     return {
@@ -65,8 +65,8 @@ async function Dungeon() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-lg font-semibold tracking-[0.2em] text-fg">DUNGEON</h1>
-        <p className="text-[11px] text-muted">
+        <h1 className="text-[22px] font-semibold tracking-tight text-fg">Health</h1>
+        <p className="text-[11.5px] text-muted">
           {prettyDate(localDateKey())} · two floors a day · targets rise only when a floor is cleared in full
         </p>
       </div>
@@ -88,7 +88,7 @@ async function Dungeon() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         {(["A", "B"] as const).map((split) => (
-          <DungeonBoard
+          <HealthBoard
             key={split}
             split={split}
             exercises={exercises
@@ -108,7 +108,7 @@ async function Dungeon() {
         ))}
       </div>
 
-      <SystemPanel title="Progression" right="auto-scaling" accent="#8B5CF6">
+      <SystemPanel title="Progression" right="auto-scaling" accent="#6f5aa8">
         <div className="grid gap-x-4 gap-y-1 px-4 py-3 sm:grid-cols-2">
           {exercises.map((e) => (
             <div key={e.id} className="flex items-center gap-2 py-0.5 text-[10px]">
@@ -126,7 +126,7 @@ async function Dungeon() {
 
       <SystemPanel title="Floor log" right={`${recent.length} cleared`}>
         {recent.length === 0 ? (
-          <p className="px-4 py-4 text-[11px] text-muted">
+          <p className="px-4 py-4 text-[11.5px] text-muted">
             No floors cleared yet. Enter block A and log your first set.
           </p>
         ) : (

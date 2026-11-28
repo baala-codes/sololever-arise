@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Problem" ADD COLUMN     "timeSpentMin" INTEGER NOT NULL DEFAULT 0,
+ALTER COLUMN "pattern" SET DEFAULT 'ARRAYS';

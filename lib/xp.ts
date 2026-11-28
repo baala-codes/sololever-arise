@@ -8,7 +8,6 @@ export const XP = {
   lateCheckin: 25,
   shutdown: 60,
   habit: 0, // per-habit XP comes from HabitDef.xp
-  problem: { EASY: 30, MEDIUM: 60, HARD: 120 },
   workoutClear: 150,
   agentMerged: 60,
   hackathonSubmit: 400,
@@ -61,10 +60,6 @@ const REASON_STAT: Record<string, StatKey | undefined> = {
   "habit.hair-oil": "PER",
   "habit.tea": "PER",
   "habit.shutdown": "PER",
-  "dsa.easy": "INT",
-  "dsa.medium": "INT",
-  "dsa.hard": "INT",
-  "dsa.review": "INT",
   "workout.clear": "STR",
   "agent.merged": "AGI",
   "hackathon.submit": "AGI",

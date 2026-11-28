@@ -55,9 +55,9 @@ arise/
 │  │  ├─ checkin/page.tsx      # M2 morning gate
 │  │  ├─ timetable/page.tsx    # M3
 │  │  ├─ focus/[sessionId]/page.tsx  # M4 slot runner (full screen)
-│  │  ├─ dungeon/page.tsx      # M5
+│  │  ├─ health/page.tsx      # M5
 │  │  ├─ dsa/page.tsx          # M6
-│  │  ├─ war-room/page.tsx     # M7
+│  │  ├─ buidl/page.tsx        # M7
 │  │  ├─ stats/page.tsx        # M8
 │  │  ├─ settings/page.tsx     # M9
 │  │  └─ api/

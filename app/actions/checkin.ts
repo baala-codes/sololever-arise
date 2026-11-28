@@ -7,6 +7,7 @@ import { prisma } from "@/lib/db";
 import { localMinutes } from "@/lib/day";
 import { getOrCreateDay, HUNTER_ID } from "@/lib/day-service";
 import { award, XP } from "@/lib/xp";
+import { isUpdateField, normalizeUpdates, toggleValue } from "@/lib/checkin";
 
 const MorningSchema = z.object({
   sleepHours: z.coerce.number().min(0).max(16),
@@ -36,7 +37,7 @@ export async function submitMorningCheckin(
   const day = await getOrCreateDay();
   if (day.checkedInAt) {
     refresh();
-    redirect("/");
+    redirect("/checkin");
   }
 
   const late = localMinutes() >= 12 * 60;
@@ -70,7 +71,19 @@ export async function submitMorningCheckin(
   });
 
   refresh();
-  redirect("/");
+  redirect("/checkin");
+}
+
+/** The daily sweep: one tick per channel, inbox, and practice done today. */
+export async function toggleDailyUpdate(field: string): Promise<CheckinState> {
+  if (!isUpdateField(field)) return { error: "Unknown check-in item." };
+
+  const day = await getOrCreateDay();
+  const updates = toggleValue(normalizeUpdates(day.updates), field);
+  await prisma.dayLog.update({ where: { id: day.id }, data: { updates } });
+
+  refresh();
+  return { ok: true };
 }
 
 const ShutdownSchema = z.object({

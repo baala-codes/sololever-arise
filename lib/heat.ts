@@ -1,5 +1,5 @@
-/** Colour ramp for focus intensity. Empty stays near the panel colour. */
-export const HEAT_RAMP = ["#141A23", "#1B3A4B", "#245A78", "#357FAA", "#4DA3FF", "#7CE7FF"] as const;
+/** Colour ramp for focus intensity. Empty stays near the page colour. */
+export const HEAT_RAMP = ["#dcd2be", "#c9ddbf", "#a9cba0", "#82b97d", "#54a05f", "#2f7d4f"] as const;
 
 export function heatStep(ratio: number): number {
   if (ratio <= 0) return 0;

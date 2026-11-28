@@ -55,7 +55,31 @@ export async function beginRound(roundId: string): Promise<{ ok: boolean }> {
 
   await prisma.round.update({
     where: { id: roundId },
-    data: { status: "RUNNING", startedAt: new Date() },
+    data: { status: "RUNNING", startedAt: new Date(), pausedAt: null, pausedTotalMs: 0 },
+  });
+  refresh();
+  return { ok: true };
+}
+
+/** Freeze the clock. The pause is stored so a refresh keeps the same remaining time. */
+export async function pauseRound(roundId: string): Promise<{ ok: boolean }> {
+  const round = await prisma.round.findUnique({ where: { id: roundId } });
+  if (!round || round.status !== "RUNNING" || round.pausedAt) return { ok: false };
+
+  await prisma.round.update({ where: { id: roundId }, data: { pausedAt: new Date() } });
+  refresh();
+  return { ok: true };
+}
+
+/** Bank the paused span and let the clock run again. */
+export async function resumeRound(roundId: string): Promise<{ ok: boolean }> {
+  const round = await prisma.round.findUnique({ where: { id: roundId } });
+  if (!round || round.status !== "RUNNING" || !round.pausedAt) return { ok: false };
+
+  const pausedMs = Math.max(0, Date.now() - round.pausedAt.getTime());
+  await prisma.round.update({
+    where: { id: roundId },
+    data: { pausedAt: null, pausedTotalMs: { increment: pausedMs } },
   });
   refresh();
   return { ok: true };

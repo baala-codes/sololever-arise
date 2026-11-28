@@ -11,9 +11,9 @@ import {
   setPhase,
   submitProject,
   toggleChecklistItem,
-} from "@/app/actions/warroom";
+} from "@/app/actions/buidl";
 import { LevelUpOverlay } from "@/components/level-up";
-import { PHASE_META, countdownLabel } from "@/lib/warroom";
+import { PHASE_META, countdownLabel } from "@/lib/buidl";
 import type { ProjectPhase } from "@/lib/generated/prisma/client";
 
 export type ProjectView = {

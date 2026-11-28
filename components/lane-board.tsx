@@ -8,9 +8,9 @@ import {
   advanceAgent,
   dispatchAgent,
   toggleNeedsMe,
-} from "@/app/actions/warroom";
+} from "@/app/actions/buidl";
 import { LevelUpOverlay } from "@/components/level-up";
-import { AGENT_META, nextAgentStatus } from "@/lib/warroom";
+import { AGENT_META, nextAgentStatus } from "@/lib/buidl";
 import type { AgentStatus } from "@/lib/generated/prisma/client";
 
 export type Lane = {
