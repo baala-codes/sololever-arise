@@ -33,7 +33,8 @@ npm run dev
 ```
 
 Page endpoints: `/` (status, redirects to `/checkin` on a fresh day), `/checkin`, `/timetable`,
-`/focus`, `/focus/[sessionId]`, `/heatmap`, `/health`, `/buidl`, `/report`.
+`/focus`, `/focus/[sessionId]`, `/heatmap`, `/health`, `/buidl`, `/report`, `/login` (only when
+`APP_PASSWORD` is set).
 
 Push endpoint: `POST /api/push/round-end` with `Authorization: Bearer $CRON_SECRET` — pings linked
 devices when a round's planned time ran out while the tab was closed.
@@ -43,16 +44,20 @@ Scripts: `npm run typecheck`, `npm run lint`, `npm run build`, `npm run db:migra
 
 ## Deploy to Vercel
 
+Full runbook with Neon specifics, env-var table and troubleshooting:
+[`docs/deploy-vercel-neon.md`](docs/deploy-vercel-neon.md).
+
 1. Create a Postgres database — [Neon](https://neon.tech) works well (branching gives you a safe dev
-   copy). Copy the pooled connection string.
-2. Push this repo and import it in Vercel. Set `DATABASE_URL`, `APP_TZ` (default `Asia/Chennai`),
-   `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` and `CRON_SECRET` in
-   Project → Settings → Environment Variables. Generate fresh VAPID keys for production.
-3. Run migrations against the production database once:
-   `DATABASE_URL="<prod-url>" npx prisma migrate deploy && DATABASE_URL="<prod-url>" npx prisma db seed`
-4. The app has no auth — it is single-user. Before exposing it publicly, add one shared-password
-   gate in `middleware.ts` (a cookie check is enough). Do not skip this: every Server Action is
-   reachable by a direct POST and there is no user identity behind them.
+   copy). Copy the **pooled** connection string for the app and the **direct** one for migrations.
+2. Run migrations + seed against it once:
+   `DATABASE_URL="<direct-url>" npx prisma migrate deploy && DATABASE_URL="<direct-url>" npm run db:seed`
+3. Push this repo and import it in Vercel. Set `DATABASE_URL` (pooled), `APP_TZ` (default
+   `Asia/Kolkata`), `APP_PASSWORD`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
+   `VAPID_SUBJECT` and `CRON_SECRET` in Project → Settings → Environment Variables. Generate fresh
+   VAPID keys for production.
+4. **Set `APP_PASSWORD`.** It is single-user with no accounts, so the root `proxy.ts` gate is the
+   only thing between the internet and every Server Action. With it unset the gate is off (local
+   dev); with it set, `/login` issues a 30-day cookie. Do not skip this on a public deployment.
 
 ## Notes on the engine
 
