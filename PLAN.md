@@ -17,7 +17,7 @@
 | Core loop | Check-in (07:30) → 4–5 timed slots → egg/hair-oil/tea reminders → health section → shutdown + journal (22:30) → midnight rollover scores the day and pays XP. |
 | The one metric that matters | **XP earned today**. Everything else (problems solved, pomodoros, reps, applications) feeds it. |
 | Build size | ~40 hours across 6 build days → usable MVP after build day 3. |
-| Stack | Next.js 15 (App Router, TS) + Tailwind + Framer Motion + Prisma + Postgres (Neon) + PWA. Details in the tech spec. |
+| Stack | Next.js 15 (App Router, TS) + Tailwind + Framer Motion + Prisma + Postgres (Supabase) + PWA. Details in the tech spec. |
 
 **The honest headline you need before anything else:** your schedule as written does not fit in a day. See §1.
 
@@ -308,7 +308,7 @@ Each day ends in something you can actually use that evening. No day is a refact
 
 | Day | Goal | Deliverable | Done when |
 |---|---|---|---|
-| **0. Setup** (2h) | Repo, Next 15 + TS + Tailwind, Prisma + Neon, shadcn-free custom UI kit, `/design` page with colors + type + the 6 animation primitives stubbed | app boots, one migration applied | `npm run dev` shows the status window with fake data |
+| **0. Setup** (2h) | Repo, Next 15 + TS + Tailwind, Prisma + Supabase, shadcn-free custom UI kit, `/design` page with colors + type + the 6 animation primitives stubbed | app boots, one migration applied | `npm run dev` shows the status window with fake data |
 | **1. Core data + Command Center** (7h) | Schema, seed (timetable, exercises, habits, patterns), XP ledger service, status window with real DB data, Now Card | you open the app and see today's real schedule | XP award creates a ledger row and the bar moves |
 | **2. Check-in + timetable** (7h) | M2, M3 fully: morning gate, evening shutdown, timeline, edits, day rollover job | you run your real morning and evening through it | missed check-in recoverable until 12:00; rollover idempotent |
 | **3. Slot runner** (8h) | M4: timestamp-based timer engine, rounds, breaks with micro-tasks, notifications, focus % tracking, context-switch counter | **usable MVP** — you can run a whole real day | timer survives refresh/close; a full 3h slot logs 3 rounds |
@@ -355,7 +355,7 @@ social/leaderboards · mobile native app · AI coach · calendar sync · multi-u
 | LeetCode morning length | **3h** (08:00–11:00), as scheduled. The 11:00 hour stays DDIA + tech updates. |
 | 100x cohort cadence | **As scheduled** — daily, slots 3 and 5. |
 | Applications | **Reminders only.** Not a scheduled slot and not a timed session. They surface as quest-board items so they cost no calendar time, but they still pay XP. |
-| Deployment | **Vercel** (+ a hosted Postgres, e.g. Neon). Single-user, no auth — gate it with one shared password in `middleware.ts`. |
+| Deployment | **Vercel** + Supabase Postgres. Single-user, no auth — gate it with one shared password in `middleware.ts` (implemented as `proxy.ts`). |
 | Day heatmap (blocks × colour) | **Deferred to v1.1.** `TYPE_COLOR` already assigns a colour per block type, so it is a rendering job, not a data one. |
 
 ### Shipped after the core (26 Nov 2026)

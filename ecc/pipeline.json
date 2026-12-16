@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "name": "ecc-sololever",
+  "description": "ECC-style gated multi-agent loop for sololever: plan -> test -> implement -> review -> verify -> remember -> improve. Gates fail closed.",
+  "loop": ["plan", "tdd", "implement", "review", "verify", "remember", "improve"],
+  "phases": {
+    "plan": {
+      "agent": "planner",
+      "artifact": "plan.md",
+      "requiredSections": ["Requirements", "Steps", "Test strategy", "Success criteria"]
+    },
+    "tdd": {
+      "agent": "tdd-guide",
+      "artifact": "tdd.md",
+      "requiredSections": ["Red", "Green", "Refactor"]
+    },
+    "implement": {
+      "agent": "implementer",
+      "artifact": "implementation.md",
+      "requiredSections": ["Changed files", "Verification"]
+    },
+    "review": {
+      "agent": "code-reviewer",
+      "artifact": "review/review.json",
+      "dimensions": ["quality", "security", "architecture"]
+    },
+    "verify": {
+      "agent": "verifier",
+      "artifact": "verify.json",
+      "checks": ["typecheck", "lint", "harness-tests"]
+    },
+    "remember": {
+      "agent": "chronicler",
+      "artifact": "memory.md"
+    },
+    "improve": {
+      "agent": "harness-optimizer",
+      "artifact": "improve.md",
+      "requiredSections": ["Keep", "Change", "Skill candidate"]
+    }
+  },
+  "checks": {
+    "typecheck": { "cmd": "npm run typecheck", "timeoutMs": 240000 },
+    "lint": { "cmd": "npm run lint", "timeoutMs": 240000 },
+    "harness-tests": { "cmd": "node --test ecc/test/", "timeoutMs": 120000 }
+  },
+  "review": {
+    "refuteMinConfidence": 0.8
+  }
+}

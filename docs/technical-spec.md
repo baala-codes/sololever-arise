@@ -12,7 +12,7 @@ Companion to `PLAN.md`. Everything here is implementation-ready: stack, schema, 
 | Styling | **Tailwind CSS v4** + a small custom primitive set in `components/ui` | No component library. The System aesthetic is bespoke; shadcn would be fought more than used. |
 | Animation | **Framer Motion** (state-driven, layout) + **GSAP** only for the level-up timeline | Motion covers 90% declaratively; the level-up needs a real timeline. |
 | State | **Zustand** for the runner/timer; RSC + Server Actions for everything persisted | The timer is a hot local state machine — don't round-trip it. |
-| DB | **Postgres on [Neon](https://neon.tech)** (serverless, branching for a dev DB) | `DATABASE_URL` env var; free tier is ample for one user. |
+| DB | **Postgres on [Supabase](https://supabase.com)** (managed Postgres, free tier) | `DATABASE_URL` for app runtime and `DIRECT_URL` for migrations/seed; free tier is ample for one user. See `docs/database-decision.md`. |
 | ORM | **Prisma** | Migrations + typed queries; schema is the source of truth. |
 | Charts | **Recharts** | Good enough, tiny, no canvas work. |
 | Dates | **date-fns** + `date-fns-tz` | Store UTC, render in the user's zone; a day boundary that silently drifts will corrupt every streak. |
@@ -34,7 +34,8 @@ npx prisma init
 
 `.env`:
 ```
-DATABASE_URL="postgresql://...@...neon.tech/arise?sslmode=require"
+DATABASE_URL="postgresql://postgres.<project-ref>:<password>@<region>.pooler.supabase.com:5432/postgres?sslmode=require"
+DIRECT_URL="postgresql://postgres.<project-ref>:<password>@<region>.pooler.supabase.com:5432/postgres?sslmode=require"
 ```
 
 Single user → `hunter` is a singleton row created on first boot (`id = 'local'`). No session logic anywhere. If you later deploy to Vercel, put the whole app behind one password via `middleware.ts` + a cookie — 20 lines, not an auth system.
@@ -586,7 +587,7 @@ Progression scales `reps` only, not `sets`.
 ## 12. Deployment
 
 - **Local first** is the recommended v1: `npm run dev` + install the PWA on your phone over LAN. Zero cost, zero latency, no auth needed.
-- If deploying: Vercel + Neon. Add `middleware.ts` basic-password gate, Vercel Cron `5 0 * * *` → `/api/rollover` (`CRON_SECRET` header check). Note the timezone: Vercel Cron runs in UTC, so the local-midnight rollover needs the offset baked in or a "compute which day to close" guard inside the handler (preferred — make the handler derive it).
+- If deploying: Vercel + Supabase Postgres. Add `middleware.ts` basic-password gate, Vercel Cron `5 0 * * *` → `/api/rollover` (`CRON_SECRET` header check). Note the timezone: Vercel Cron runs in UTC, so the local-midnight rollover needs the offset baked in or a "compute which day to close" guard inside the handler (preferred — make the handler derive it).
 - Backup: nightly `pg_dump` or one-click `GET /api/export` → JSON in your Drive.
 
 ---

@@ -1,6 +1,6 @@
-# Deploy — Neon Postgres + Vercel
+# Deploy — Supabase Postgres + Vercel
 
-ARISE is a single-user app with no accounts. It needs one Postgres database (Neon) and one
+ARISE is a single-user app with no accounts. It needs one Postgres database (Supabase) and one
 hosting target (Vercel). Everything below is a one-time setup; after that, deploys are `git push`.
 
 Verified against: Next.js 16.4.6, Prisma 7.10, Node 20.9+.
@@ -12,56 +12,57 @@ Verified against: Next.js 16.4.6, Prisma 7.10, Node 20.9+.
 | Thing | Why |
 |---|---|
 | Repo pushed to GitHub/GitLab/Bitbucket | Vercel deploys from git |
-| [Neon](https://neon.tech) account | Hosted Postgres |
+| [Supabase](https://supabase.com) account | Hosted Postgres |
 | [Vercel](https://vercel.com) account | Hosting |
 | Node 20.9+ locally | To run migrations and seed once |
 
 ---
 
-## 1. Create the Neon database
+## 1. Create the Supabase database
 
-1. Sign in to Neon → **New Project**.
+1. Sign in to Supabase → **New project**.
 2. Fill in:
-   - **Project name:** `arise`
-   - **Postgres version:** 17 (18 also works)
-   - **Region:** the closest to you — for Chennai, `AWS ap-south-1 (Mumbai)` or
-     `AWS ap-southeast-1 (Singapore)`. Region cannot be changed later without a new project.
-3. On the project dashboard open **Connect** (or *Connection Details*). You need **two** strings:
+   - **Name:** `arise`
+   - **Database password:** generate a strong one and save it
+   - **Region:** the closest to you — for Chennai, Mumbai (`ap-south-1`) or Singapore
+3. Open **Connect** (or **Project Settings → Database → Connection string**). You need two strings:
 
    | Name | Looks like | Used for |
    |---|---|---|
-   | **Pooled** | `postgresql://user:pass@ep-xxx-pooler.ap-south-1.aws.neon.tech/neondb?sslmode=require` | the app at runtime (Vercel `DATABASE_URL`) |
-   | **Direct** | `postgresql://user:pass@ep-xxx.ap-south-1.aws.neon.tech/neondb?sslmode=require` | one-off migrations and seed |
+   | **Session pooler** | `postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres` | `DATABASE_URL` at runtime **and** `DIRECT_URL` for migrations/seed |
+   | **Direct** | `postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres` | alternative for `DIRECT_URL` if your network supports IPv6 |
 
-   Toggle **Pooled connection** in the Connect panel to get each one. The pooled host always
-   contains `-pooler`.
+   Use the **session pooler** URL for `DIRECT_URL` (port `5432`) because it works over IPv4 and
+   Prisma Migrate needs a stable session. For serverless traffic you can instead point
+   `DATABASE_URL` at the **transaction pooler** (port `6543`) and append `?pgbouncer=true` — see
+   Supabase's Prisma guide. For this single-user app the session pooler is the simpler default.
 
-4. Make sure the database name is what you want (`neondb` by default). If you create a database
-   named `arise`, the path becomes `/arise`.
+4. Append `?sslmode=require` to both strings if Supabase does not include it.
 
-> Neon's free tier suspends the compute after ~5 minutes of inactivity. The first request after a
-> pause takes ~0.5–2s to wake. That is expected and does not break the app.
+> Supabase free projects pause after a period of inactivity; the first request after a pause wakes
+> the database and can take a few seconds. That is expected and does not break the app.
 
 ---
 
-## 2. Create the schema and seed data (run locally, against Neon)
+## 2. Create the schema and seed data (run locally, against Supabase)
 
-Use the **direct** URL here. Migrations are DDL and should not go through the pooler.
+Use the session/direct URL (port `5432`) here. Migrations are DDL and should not go through the
+transaction pooler.
 
 ```bash
 # from the repo root
-export DIRECT_URL="postgresql://...@ep-xxx.ap-south-1.aws.neon.tech/neondb?sslmode=require"
+export DIRECT_URL="postgresql://postgres.<project-ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres?sslmode=require"
+export DATABASE_URL="$DIRECT_URL"
 
-DATABASE_URL="$DIRECT_URL" npx prisma migrate deploy
-DATABASE_URL="$DIRECT_URL" npm run db:seed
+npx prisma migrate deploy
+npm run db:seed
 ```
 
 - `migrate deploy` applies the 7 committed migrations in `prisma/migrations/` in order. It never
   generates new ones and never prompts.
 - `db:seed` only upserts (hunter singleton, habit definitions, exercise definitions), so running it
   twice is safe.
-- Confirm: `DATABASE_URL="$DIRECT_URL" npx prisma migrate status` should print
-  *Database schema is up to date!*
+- Confirm: `npx prisma migrate status` should print *Database schema is up to date!*
 
 ### Verify quickly
 
@@ -87,7 +88,7 @@ It prints a public and a private key. Keep them for step 5.
 
 ```bash
 git add -A
-git commit -m "deployment: vercel + neon"
+git commit -m "deployment: vercel + supabase"
 git push
 ```
 
@@ -108,7 +109,8 @@ regenerated on install by `postinstall` → `prisma generate`.
 
 | Variable | Value | Notes |
 |---|---|---|
-| `DATABASE_URL` | Neon **pooled** URL | append `?sslmode=require` |
+| `DATABASE_URL` | Supabase pooler URL (port 5432 session, or 6543 transaction with `?pgbouncer=true`) | append `?sslmode=require` |
+| `DIRECT_URL` | Supabase session/direct URL (port 5432) | used by Prisma CLI/seed; safe to store here |
 | `APP_TZ` | `Asia/Kolkata` | `Asia/Chennai` is not a valid IANA id |
 | `APP_PASSWORD` | a long random string | enables the login gate — set this |
 | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | public key from step 3 | safe to expose; it is `NEXT_PUBLIC_` |
@@ -118,7 +120,7 @@ regenerated on install by `postinstall` → `prisma generate`.
 
 > **Preview deployments share the database.** If you set the same `DATABASE_URL` for *Preview*,
 > every preview URL writes to the same single-user data. Either scope `DATABASE_URL` to Production
-> only (previews then fail, which is fine), or create a Neon **branch** and point Preview at it.
+> only (previews then fail, which is fine), or create a separate Supabase project for previews.
 
 5. Click **Deploy**.
 
@@ -161,8 +163,8 @@ Without it, in-tab notifications and toasts still work; only the closed-tab push
 | Task | Command |
 |---|---|
 | Regular deploy | `git push` (Vercel builds and deploys) |
-| New migration | `DATABASE_URL="<direct>" npx prisma migrate deploy` after the code is pushed |
-| Inspect the DB | `DATABASE_URL="<direct>" npm run db:studio` |
+| New migration | `DIRECT_URL="<session/direct>" npx prisma migrate deploy` after the code is pushed |
+| Inspect the DB | `DIRECT_URL="<session/direct>" npm run db:studio` |
 | Rotate the password | change `APP_PASSWORD` in Vercel → redeploy (old cookies stop matching) |
 
 Schema changes are the one thing that must be ordered: apply the migration **before or together
@@ -175,15 +177,17 @@ with** the deploy that needs it.
 | Symptom | Cause | Fix |
 |---|---|---|
 | Build fails: `Cannot find module '@/lib/generated/prisma/client'` | generated client missing | it is gitignored on purpose; ensure `postinstall` ran (`npm install` locally) and that Vercel's build command is the default |
-| `PrismaClientInitializationError` / `P1001` at runtime | wrong host, DB paused, or `sslmode` missing | re-copy the **pooled** URL, keep `?sslmode=require` |
-| `too many connections` | using the direct URL on Vercel | switch `DATABASE_URL` to the `-pooler` host |
-| First request after idle is slow (~1–2s) | Neon free-tier autosuspend | expected; upgrade the plan for always-on compute |
+| `PrismaClientInitializationError` / `P1001` at runtime | wrong host, project paused, or `sslmode` missing | re-copy the Supabase pooler URL, keep `?sslmode=require` |
+| `prepared statement "s0" already exists` | transaction pooler with prepared statements | add `?pgbouncer=true` to the port-6543 URL, or use the session pooler (port 5432) |
+| `too many connections` / `MaxClientsInSessionMode` | session pooler with many serverless instances | switch runtime `DATABASE_URL` to the transaction pooler (port 6543) with `?pgbouncer=true`, or cap connections |
+| First request after idle is slow | Supabase free project pause/wake | expected; keep the project active or upgrade |
 | Every page redirects to `/login` | `APP_PASSWORD` is set and the cookie is missing/expired | log in; cookies last 30 days |
 | `/api/push/round-end` returns 401 | header mismatch | exact form: `Authorization: Bearer <CRON_SECRET>` |
 | Returns 503 `CRON_SECRET is not set` | env var missing on that deployment | add it and redeploy |
 | Push does nothing on iPhone | iOS requires the PWA to be installed to the home screen and 16.4+ | install it first |
 | `relation "Hunter" does not exist` | migrations never ran against this database | step 2 (`migrate deploy` + `db:seed`) |
 | Dates look off by a day | wrong `APP_TZ` | set `APP_TZ=Asia/Kolkata` and redeploy |
+| Migration hangs against port 6543 | Prisma CLI pointed at the transaction pooler | use port 5432 in `DIRECT_URL` |
 
 ---
 
@@ -191,7 +195,7 @@ with** the deploy that needs it.
 
 ```bash
 npm install
-cp .env.example .env         # point DATABASE_URL at any Postgres (local or a Neon branch)
+cp .env.example .env         # point DATABASE_URL/DIRECT_URL at Supabase or local Postgres
 npx prisma migrate deploy    # or `npm run db:migrate` while iterating
 npm run db:seed
 npm run dev

@@ -5,6 +5,10 @@ timetable, pomodoro slot runner, habit quests and an XP/level/rank engine.
 
 Product plan: [`PLAN.md`](PLAN.md) · technical spec: [`docs/technical-spec.md`](docs/technical-spec.md)
 
+Agent workflow: [`ecc/README.md`](ecc/README.md) — a gated `plan → test → implement → review → verify →
+remember → improve` loop with ten specialist agents, run via `node ecc/orchestrator.mjs` and wired into
+[`AGENTS.md`](AGENTS.md).
+
 ## What exists (v1 core)
 
 | Area | Status |
@@ -44,14 +48,16 @@ Scripts: `npm run typecheck`, `npm run lint`, `npm run build`, `npm run db:migra
 
 ## Deploy to Vercel
 
-Full runbook with Neon specifics, env-var table and troubleshooting:
-[`docs/deploy-vercel-neon.md`](docs/deploy-vercel-neon.md).
+Full runbook with Supabase specifics, env-var table and troubleshooting:
+[`docs/deploy-vercel-supabase.md`](docs/deploy-vercel-supabase.md). Database choice rationale:
+[`docs/database-decision.md`](docs/database-decision.md).
 
-1. Create a Postgres database — [Neon](https://neon.tech) works well (branching gives you a safe dev
-   copy). Copy the **pooled** connection string for the app and the **direct** one for migrations.
+1. Create a Supabase project ([supabase.com](https://supabase.com)). Copy the **session pooler**
+   connection string (port `5432`) for `DIRECT_URL` and the runtime pooler URL for `DATABASE_URL`.
 2. Run migrations + seed against it once:
-   `DATABASE_URL="<direct-url>" npx prisma migrate deploy && DATABASE_URL="<direct-url>" npm run db:seed`
-3. Push this repo and import it in Vercel. Set `DATABASE_URL` (pooled), `APP_TZ` (default
+   `DIRECT_URL="<session-pooler-url>" npx prisma migrate deploy && DIRECT_URL="<session-pooler-url>" npm run db:seed`
+3. Push this repo and import it in Vercel. Set `DATABASE_URL` (pooler), `DIRECT_URL` (5432),
+   `APP_TZ` (default
    `Asia/Kolkata`), `APP_PASSWORD`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
    `VAPID_SUBJECT` and `CRON_SECRET` in Project → Settings → Environment Variables. Generate fresh
    VAPID keys for production.

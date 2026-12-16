@@ -45,3 +45,6 @@ next-env.d.ts
 
 # local dev database
 /.pgdata
+
+# ECC harness runtime state (agents, pipeline and memory stay tracked)
+/ecc/runs/
