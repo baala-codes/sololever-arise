@@ -23,18 +23,24 @@ remember → improve` loop with ten specialist agents, run via `node ecc/orchest
 | Health — two floors a day, per-set logging, auto-scaling targets | ✅ |
 | Buidl — shadow-agent lanes (dispatch → review → merge) and hackathon projects with gated submission | ✅ |
 | Report — SDE-1 readiness score, cohort progress, application funnel | ✅ |
-| PWA install + web push round-end alerts | ✅ |
+| PWA assets + web push round-end endpoint (browser install/alert controls not mounted) | ✅ |
 
 ## Run locally
 
+Requires **Node 22.x** and a Postgres database (Supabase or local). Full guide, including LAN/phone
+hosting and PWA caveats: [`docs/local-development.md`](docs/local-development.md).
+
 ```bash
-npm install                 # postinstall runs `prisma generate`
-cp .env.example .env        # then point DATABASE_URL at a Postgres database
-npx web-push generate-vapid-keys   # paste both keys + a CRON_SECRET into .env
-npx prisma migrate dev      # create the schema
-npm run db:seed             # hunter + habit definitions
-npm run dev
+npm install                  # postinstall runs `prisma generate`
+cp .env.example .env         # set DATABASE_URL, DIRECT_URL, APP_TZ
+npm run db:deploy            # apply the 7 committed migrations
+npm run db:seed              # hunter, habit and exercise definitions
+npm run dev                  # http://localhost:3000
 ```
+
+Leave `APP_PASSWORD` empty for local HTTP development; setting it enables the `/login` gate and a
+secure session cookie. Generate VAPID keys with `npx web-push generate-vapid-keys` only if you are
+testing push.
 
 Page endpoints: `/` (status, redirects to `/checkin` on a fresh day), `/checkin`, `/timetable`,
 `/focus`, `/focus/[sessionId]`, `/heatmap`, `/health`, `/buidl`, `/report`, `/login` (only when
@@ -43,25 +49,29 @@ Page endpoints: `/` (status, redirects to `/checkin` on a fresh day), `/checkin`
 Push endpoint: `POST /api/push/round-end` with `Authorization: Bearer $CRON_SECRET` — pings linked
 devices when a round's planned time ran out while the tab was closed.
 
-Scripts: `npm run typecheck`, `npm run lint`, `npm run build`, `npm run db:migrate`, `npm run db:seed`,
-`npm run db:studio`.
+Scripts: `npm run typecheck`, `npm run lint`, `npm run build`, `npm run db:deploy`, `npm run db:migrate`,
+`npm run db:seed`, `npm run db:studio`.
 
 ## Deploy to Vercel
 
-Full runbook with Supabase specifics, env-var table and troubleshooting:
-[`docs/deploy-vercel-supabase.md`](docs/deploy-vercel-supabase.md). Database choice rationale:
+Step-by-step Supabase + Vercel runbook (connection strings, env vars, migrations, data migration,
+verification, troubleshooting): [`docs/deploy-vercel-supabase.md`](docs/deploy-vercel-supabase.md).
+Database choice and Neon → Supabase switch notes:
 [`docs/database-decision.md`](docs/database-decision.md).
 
-1. Create a Supabase project ([supabase.com](https://supabase.com)). Copy the **session pooler**
-   connection string (port `5432`) for `DIRECT_URL` and the runtime pooler URL for `DATABASE_URL`.
-2. Run migrations + seed against it once:
-   `DIRECT_URL="<session-pooler-url>" npx prisma migrate deploy && DIRECT_URL="<session-pooler-url>" npm run db:seed`
-3. Push this repo and import it in Vercel. Set `DATABASE_URL` (pooler), `DIRECT_URL` (5432),
-   `APP_TZ` (default
-   `Asia/Kolkata`), `APP_PASSWORD`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`,
-   `VAPID_SUBJECT` and `CRON_SECRET` in Project → Settings → Environment Variables. Generate fresh
-   VAPID keys for production.
-4. **Set `APP_PASSWORD`.** It is single-user with no accounts, so the root `proxy.ts` gate is the
+Short version:
+
+1. Create a Supabase project ([supabase.com](https://supabase.com)) and copy the **session pooler**
+   connection string (port `5432`). Put it in `DATABASE_URL` and `DIRECT_URL`, with
+   `?sslmode=require` and the password URL-encoded.
+2. From your machine, run `npm run db:deploy` and `npm run db:seed` with those URLs.
+3. Push the repo and import it into Vercel. Set **Root Directory** to `./` (or `sololever` if the
+   app lives in a subfolder), choose **Node.js 22.x**, and keep the default Next.js build settings.
+4. Add `DATABASE_URL`, `DIRECT_URL`, `APP_TZ`, `APP_PASSWORD`, `NEXT_PUBLIC_VAPID_PUBLIC_KEY`,
+   `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` and `CRON_SECRET` in Vercel → Project → Settings →
+   Environment Variables. Generate fresh VAPID keys for production. Prefer a separate Supabase
+   project for Preview deployments — otherwise previews write to the same single-user data.
+5. **Set `APP_PASSWORD`.** It is single-user with no accounts, so the root `proxy.ts` gate is the
    only thing between the internet and every Server Action. With it unset the gate is off (local
    dev); with it set, `/login` issues a 30-day cookie. Do not skip this on a public deployment.
 

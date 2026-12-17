@@ -8,7 +8,7 @@ Companion to `PLAN.md`. Everything here is implementation-ready: stack, schema, 
 
 | Layer | Choice | Why |
 |---|---|---|
-| Framework | **Next.js 15** (App Router, React 19, TypeScript, `strict`) | Server Actions + Route Handlers remove the API boilerplate; RSC keeps the dashboard fast. |
+| Framework | **Next.js 16** (App Router, React 19, TypeScript, `strict`) | Server Actions + Route Handlers remove the API boilerplate; RSC keeps the dashboard fast. |
 | Styling | **Tailwind CSS v4** + a small custom primitive set in `components/ui` | No component library. The System aesthetic is bespoke; shadcn would be fought more than used. |
 | Animation | **Framer Motion** (state-driven, layout) + **GSAP** only for the level-up timeline | Motion covers 90% declaratively; the level-up needs a real timeline. |
 | State | **Zustand** for the runner/timer; RSC + Server Actions for everything persisted | The timer is a hot local state machine — don't round-trip it. |
@@ -38,7 +38,7 @@ DATABASE_URL="postgresql://postgres.<project-ref>:<password>@<region>.pooler.sup
 DIRECT_URL="postgresql://postgres.<project-ref>:<password>@<region>.pooler.supabase.com:5432/postgres?sslmode=require"
 ```
 
-Single user → `hunter` is a singleton row created on first boot (`id = 'local'`). No session logic anywhere. If you later deploy to Vercel, put the whole app behind one password via `middleware.ts` + a cookie — 20 lines, not an auth system.
+Single user → `hunter` is a singleton row created on first boot (`id = 'local'`). No session logic anywhere. If you later deploy to Vercel, put the whole app behind one password via `proxy.ts` (Next 16's renamed middleware convention) + a cookie — 20 lines, not an auth system.
 
 ---
 
@@ -586,9 +586,10 @@ Progression scales `reps` only, not `sets`.
 
 ## 12. Deployment
 
-- **Local first** is the recommended v1: `npm run dev` + install the PWA on your phone over LAN. Zero cost, zero latency, no auth needed.
-- If deploying: Vercel + Supabase Postgres. Add `middleware.ts` basic-password gate, Vercel Cron `5 0 * * *` → `/api/rollover` (`CRON_SECRET` header check). Note the timezone: Vercel Cron runs in UTC, so the local-midnight rollover needs the offset baked in or a "compute which day to close" guard inside the handler (preferred — make the handler derive it).
-- Backup: nightly `pg_dump` or one-click `GET /api/export` → JSON in your Drive.
+- **Local first:** run `npm run dev` against Supabase Postgres or local Postgres; optional LAN/phone access is covered in [`local-development.md`](local-development.md). Normal pages/data work over LAN HTTP; PWA install and web push need a secure context (HTTPS or `localhost`).
+- **Hosted:** Vercel + Supabase Postgres via Prisma. The shared-password gate lives in `proxy.ts` and requires `APP_PASSWORD` in production; see [`deploy-vercel-supabase.md`](deploy-vercel-supabase.md) for the full runbook, env table, migration ordering and verification.
+- **Scheduled work:** the push route `/api/push/round-end` (GET/POST, bearer `CRON_SECRET`) checks for rounds that ended while the tab was closed and sends web push. Vercel Hobby cron is daily-only, so a 1-minute external scheduler is optional. There is no `/api/rollover` route today.
+- **Data:** Vercel builds do **not** run migrations; apply them with `npm run db:deploy` (using `DIRECT_URL`). Backups can be taken with `pg_dump` or Supabase dashboard tooling.
 
 ---
 

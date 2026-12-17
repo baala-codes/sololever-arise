@@ -47,7 +47,7 @@ export function Nav() {
 
     navs.forEach((nav) => {
       const texture = nav.querySelector<HTMLElement>(".rail-texture");
-      const tint = pomodoro ? "rgba(27, 18, 16, 0.45)" : "rgba(255, 253, 248, 0.45)";
+      const tint = pomodoro ? "rgba(27, 18, 16, 0.32)" : "rgba(255, 253, 248, 0.30)";
 
       if (instant) {
         gsap.set(nav, { backgroundColor: tint });
@@ -75,10 +75,10 @@ export function Nav() {
   return (
     <>
       <nav
-        className={`relative isolate sticky top-4 my-4 mr-4 hidden h-[calc(100dvh-2rem)] w-44 shrink-0 flex-col gap-0.5 overflow-hidden rounded-[14px] border border-line bg-panel/45 px-4 py-8 shadow-[0_16px_40px_rgba(60,48,30,0.18),inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-xl md:flex ${theme}`}
+        className={`relative isolate sticky top-4 my-4 mr-4 hidden h-[calc(100dvh-2rem)] w-44 shrink-0 flex-col gap-0.5 overflow-hidden rounded-[14px] border border-line bg-panel/30 px-4 py-6 shadow-[0_16px_40px_rgba(60,48,30,0.18),inset_0_1px_0_rgba(255,255,255,0.5)] backdrop-blur-xl md:flex ${theme}`}
       >
         <span aria-hidden className="rail-texture" />
-        <div className="mb-7 pr-3 text-right">
+        <div className="mb-5 pr-3 text-right">
           <div className="font-brand text-base font-semibold tracking-[0.28em] text-fg">ARISE</div>
           <div className="label mt-1">system</div>
         </div>
@@ -99,7 +99,7 @@ export function Nav() {
               {active ? (
                 <motion.span
                   layoutId="rail-active"
-                  className="absolute inset-0 rounded-[8px] border border-line bg-panel/90 shadow-sm"
+                  className="absolute inset-0 rounded-[8px] border border-line bg-panel/75 shadow-sm"
                   transition={MARKER_TRANSITION}
                 />
               ) : null}
@@ -126,7 +126,7 @@ export function Nav() {
               {active ? (
                 <motion.span
                   layoutId="rail-active"
-                  className="absolute inset-0 rounded-[8px] border border-line bg-panel/90 shadow-sm"
+                  className="absolute inset-0 rounded-[8px] border border-line bg-panel/75 shadow-sm"
                   transition={MARKER_TRANSITION}
                 />
               ) : null}
@@ -135,30 +135,22 @@ export function Nav() {
           );
         })}
 
-        <div className="mt-auto flex items-center justify-end gap-2 pr-1">
-          {[
-            { src: "/stamps/stamp-1.gif", label: "System sigil" },
-            { src: "/stamps/stamp-2.gif", label: "Monarch sigil" },
-          ].map((stamp) => (
-            <span
-              key={stamp.src}
-              className="relative block size-12 shrink-0 overflow-hidden rounded-[5px] border border-line bg-panel/60 shadow-[inset_0_1px_0_rgba(255,255,255,0.5)]"
-            >
-              <Image
-                src={stamp.src}
-                alt={stamp.label}
-                width={96}
-                height={96}
-                unoptimized
-                className="size-full object-cover"
-              />
-            </span>
-          ))}
+        <div className="mt-auto pt-4">
+          <span className="relative block w-full overflow-hidden rounded-[12px] border border-line/80 bg-panel/35 shadow-[0_10px_26px_rgba(60,48,30,0.18),inset_0_1px_0_rgba(255,255,255,0.45)]">
+            <Image
+              src="/stamps/working.gif"
+              alt="Animated illustration of a man working at a computer at night, with a lamp, city window and sleeping cat"
+              width={280}
+              height={233}
+              unoptimized
+              className="block h-auto w-full"
+            />
+          </span>
         </div>
       </nav>
 
       <nav
-        className={`fixed inset-x-0 bottom-0 z-40 isolate flex overflow-x-auto border-t border-line bg-panel/45 backdrop-blur-xl md:hidden ${theme}`}
+        className={`fixed inset-x-0 bottom-0 z-40 isolate flex overflow-x-auto border-t border-line bg-panel/30 backdrop-blur-xl md:hidden ${theme}`}
       >
         <span aria-hidden className="rail-texture" />
         {ALL.map((item) => {
